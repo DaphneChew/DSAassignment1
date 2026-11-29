@@ -1,0 +1,18 @@
+//int sortedSeqSearch( int, Parcel, int, int &){
+
+int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
+    comp = 0;
+    int index = -1;
+    for( int p = 0; p < n ; p++){
+        comp++;
+        if(key < parcels[p].getParcelID()){
+            break;
+        }
+        comp++;
+        if(key == parcels[p].getParcelID()){
+            index = p;
+            break;
+        }
+    }
+    return index;
+}
