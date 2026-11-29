@@ -1,8 +1,9 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 
 using namespace std;
-const int MAX_PARCELS = 100;
+const int MAX_PARCELS = 1500;
 
 class Parcel{
     private:
@@ -16,8 +17,11 @@ class Parcel{
         int getParcelID() const { return parcelID; }
         string getSenderName() const { return senderName; }
         string getReceiverName() const { return receiverName; }
-        string getStatus() const { return status; }
+        string getParcelStatus() const { return status; }
         void setParcelStatus(const string& st) { status = st; }
+        string getParcelDetails() const {
+            return "Parcel ID: " + to_string(parcelID) + ", Sender: " + senderName + ", Receiver: " + receiverName + ", Status: " + status;
+        }
 };
 
 class ParcelManagement{
@@ -43,7 +47,7 @@ class ParcelManagement{
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
                 if (pacels[i].getParcelID() == parcelID) {
-                    return pacels[i].getStatus();
+                    return pacels[i].getParcelStatus();
                 }
             }
             return "Parcel not found";
@@ -51,33 +55,94 @@ class ParcelManagement{
         string getParcelDetails(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
                 if (pacels[i].getParcelID() == parcelID) {
-                    return "Sender: " + pacels[i].getSenderName() + ", Receiver: " + pacels[i].getReceiverName() + ", Status: " + pacels[i].getStatus();
+                    return pacels[i].getParcelDetails();
                 }
             }
             return "Parcel not found";
         }
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
-                cout << "Parcel ID: " << pacels[i].getParcelID() << ", Sender: " << pacels[i].getSenderName() << ", Receiver: " << pacels[i].getReceiverName() << ", Status: " << pacels[i].getStatus() << endl;
+                cout << pacels[i].getParcelDetails() << endl;
             }
+        }
+        void quickSortParcels(Parcel arr[], int first, int last) {
+            int cut;
+            if (first < last)
+             {
+                cut = partition(arr, first, last);
+                quickSortParcels(arr, first, cut);
+                quickSortParcels(arr, cut + 1, last);
+            }
+        }
+        int partition(Parcel arr[], int first, int last) {
+            int pivot = arr[first].getParcelID();
+            Parcel temp;
+            int loop, cutPoint, bottom, top;
+            bottom = first;
+            top = last;
+            loop = 1;
+            while (loop)
+                {
+                while (arr[top].getParcelID()>pivot)
+                    top--;
+                while(arr[bottom].getParcelID()<pivot)
+                    bottom++;
+                if (bottom<top)
+                {
+                    temp=arr[bottom];
+                    arr[bottom]=arr[top];
+                    arr[top]=temp;
+                }
+                else
+                {
+                loop=0; //loop false
+                cutPoint = top;
+                }
+            } 
+            return cutPoint;
+            } 
+
+        Parcel binarySearchParcel(int id, Parcel arr[])
+        {
+            bool found = false;
+            int index = -1;
+            int MiIDDLE, LEFT=0, RIGHT=parcelsCount-1;
+            while (LEFT <= RIGHT && !found)
+            {
+                MiIDDLE = (LEFT + RIGHT) / 2;
+                if (arr[MiIDDLE].getParcelID() == id)
+                {
+                    found = true;
+                    index = MiIDDLE;
+                }
+                else if (arr[MiIDDLE].getParcelID() > id)
+                    RIGHT = MiIDDLE - 1;
+                else
+                    LEFT = MiIDDLE + 1;
+            }
+            if (found)
+                return arr[index];
+            else
+                return Parcel(); // Return an empty Parcel object if not found
         }
 };
 
 class User{
-private:
+protected:
     string username;
     string password;
-    string role;
 public:
-    User( string u, string p, string r) : username(u), password(p), role(r) {}
+    User( string u, string p) : username(u), password(p) {}
+    virtual ~User() {}
+
     bool login(string u, string p) {
         return (username == u && password == p);
     }
     string getUsername() const { return username; }
     string getPassword() const { return password; }
-    string getRole() const { return role; }
+    virtual string getRole() const=0;
     void displayUserInfo() {
-        cout << "Username: " << username << ", Role: " << role << endl;
+        cout << "Username: " << username << ", Role: " << getRole() << endl;
     }
 };
 
@@ -86,8 +151,9 @@ class Admin:public User{
         string adminID;
 
     public:
-        Admin(string u, string p) : User(u, p, "Admin"), adminID(u) {}
+        Admin(string u, string p) : User(u, p), adminID(u) {}
         string getAdminID() const { return adminID; }
+        string getRole() const override { return "Admin"; }
         void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
             pm.addParcel(parcelID, senderName, receiverName, status);
         }
@@ -101,8 +167,9 @@ class DeliveryStaff:public User{
     private:
         string staffID;
     public:
-        DeliveryStaff(string u, string p) : User(u, p, "DeliveryStaff"), staffID(u) {}
+        DeliveryStaff(string u, string p) : User(u, p), staffID(u) {}
         string getStaffID() const { return staffID; }
+        string getRole() const override { return "Delivery Staff"; }
         void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
             pm.updateParcelStatus(parcelID, status);
         }
@@ -113,9 +180,13 @@ class Customer:public User{
         string customerID;
 
     public:
-        Customer(string u, string p) : User(u, p, "Customer"), customerID(u) {}
+        Customer(string u, string p) : User(u, p), customerID(u) {}
         string getCustomerID() const { return customerID; }
+        string getRole() const override { return "Customer"; }
         void checkParcelStatus(ParcelManagement& pm, int parcelID){
+            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl;
+        }
+        void viewParcelDetails(ParcelManagement& pm, int parcelID){
             cout << "Parcel Details: " << pm.getParcelDetails(parcelID) << endl;
         }
 };
