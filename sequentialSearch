@@ -1,4 +1,4 @@
-// int sequenceSearch(int, Parcel , int )
+// int sequenceSearch(int, Parcel , int &)
 
 int sequenceSearch(int key, Parcel parcels[], int n, int &comp){
     comp = 0;
