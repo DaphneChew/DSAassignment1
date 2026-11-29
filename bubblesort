@@ -1,5 +1,5 @@
 
-// void bubbleSort(Parcel, int, int, int);
+// void bubbleSort(Parcel, int, int &, int &);
 
 void bubbleSort(Parcel parcels[], int n,int &comp, int &swap) {
 
