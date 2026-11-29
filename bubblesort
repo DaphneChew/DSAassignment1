@@ -1,0 +1,20 @@
+void bubbleSort(Parcel parcels[], int n,int &comp, int &swap) {
+
+    comp = 0;
+    swap = 0;
+    Parcel temp;
+    bool sorted = false;
+    for( int pass =1; (pass<n)&&!sorted; ++pass){
+        sorted = true;
+        for (int x=0; x < n-pass; ++x){
+            comp++; // Count each ID comparison
+            if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
+                temp = parcels[x];
+                parcels[x]= parcels[x+1];
+                parcels[x+1] = temp;
+                swap++; // Count each completed swap
+                sorted = false;
+            }
+        }
+    }
+}
