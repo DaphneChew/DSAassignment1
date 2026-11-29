@@ -15,7 +15,7 @@ public:
         password = p;
     }
 
-    bool login(string u, striing p){
+    bool login(string u, string p){
         return (username == u && password ==p);
     }
 
@@ -35,14 +35,11 @@ public:
         return password;
     }
 */
-    string getRole(){
-        return "User";
-    }
+    virtual string getRole() = 0;
 
     void displayUser(){
         cout << "Username: " << username << endl;
         cout << "Role : " << getRole() << endl ;
     }
-
 
 };
