@@ -65,6 +65,25 @@ class ParcelManagement{
                 cout << pacels[i].getParcelDetails() << endl;
             }
         }
+        void bubbleSortParcels(Parcel parcels[], int n,int &comp, int &swap) {
+            comp = 0;
+            swap = 0;
+            Parcel temp;
+            bool sorted = false;
+            for( int pass =1; (pass<n)&&!sorted; ++pass){
+                sorted = true;
+                for (int x=0; x < n-pass; ++x){
+                    comp++; // Count each ID comparison
+                    if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
+                        temp = parcels[x];
+                        parcels[x]= parcels[x+1];
+                        parcels[x+1] = temp;
+                        swap++; // Count each completed swap
+                        sorted = false;
+                    }
+                }
+            }
+        }
         void quickSortParcels(Parcel arr[], int first, int last) {
             int cut;
             if (first < last)
@@ -101,6 +120,38 @@ class ParcelManagement{
             } 
             return cutPoint;
             } 
+
+        int sequentialSearchParcels(int key, Parcel parcels[], int n, int &comp){
+            comp = 0;
+            int p;
+            int index = -1;
+
+            for( p=0; p < n; p++){
+                comp++;
+                if(key == parcels[p].getParcelID()){
+                    index = p;
+                    break;
+                }
+            }
+            return index;
+        }
+
+        int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
+            comp = 0;
+            int index = -1;
+            for( int p = 0; p < n ; p++){
+                comp++;
+                if(key < parcels[p].getParcelID()){
+                    break;
+                }
+                comp++;
+                if(key == parcels[p].getParcelID()){
+                    index = p;
+                    break;
+                }
+            }
+            return index;
+        }
 
         Parcel binarySearchParcel(int id, Parcel arr[])
         {
