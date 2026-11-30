@@ -84,16 +84,16 @@ class ParcelManagement{
                 }
             }
         }
-        void quickSortParcels(Parcel arr[], int first, int last) {
+        void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
             if (first < last)
              {
-                cut = partition(arr, first, last);
-                quickSortParcels(arr, first, cut);
-                quickSortParcels(arr, cut + 1, last);
+                cut = partition(arr, first, last, comp, swap);
+                quickSortParcels(arr, first, cut, comp, swap);
+                quickSortParcels(arr, cut + 1, last, comp, swap);
             }
         }
-        int partition(Parcel arr[], int first, int last) {
+        int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
             int pivot = arr[first].getParcelID();
             Parcel temp;
             int loop, cutPoint, bottom, top;
@@ -103,14 +103,19 @@ class ParcelManagement{
             while (loop)
                 {
                 while (arr[top].getParcelID()>pivot)
+                {   comp++;
                     top--;
+                }
                 while(arr[bottom].getParcelID()<pivot)
+                    {comp++;
                     bottom++;
+                }
                 if (bottom<top)
                 {
                     temp=arr[bottom];
                     arr[bottom]=arr[top];
                     arr[top]=temp;
+                    swap++;
                 }
                 else
                 {
@@ -153,7 +158,7 @@ class ParcelManagement{
             return index;
         }
 
-        Parcel binarySearchParcel(int id, Parcel arr[])
+        Parcel binarySearchParcel(int id, Parcel arr[], int& comp)
         {
             bool found = false;
             int index = -1;
@@ -161,6 +166,7 @@ class ParcelManagement{
             while (LEFT <= RIGHT && !found)
             {
                 MiIDDLE = (LEFT + RIGHT) / 2;
+                comp++;
                 if (arr[MiIDDLE].getParcelID() == id)
                 {
                     found = true;
