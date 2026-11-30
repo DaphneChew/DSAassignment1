@@ -1,0 +1,48 @@
+//void loadFromFile(string, int)
+
+
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+void loadFromFile(string filename, int n)
+{
+    int parcelCount = 0;
+    ifstream inFile(filename);
+
+    if(!inFile){
+        cout << "Fail to open " << filename << endl;
+        return;
+    }
+
+    string line;
+    getline(inFile,line); //skip the header line
+
+    for( int i = 0; i < n ; i++){
+        if (!getline(inFile, line))
+            break;
+
+        stringstream ss(line);
+        string id,  sender, receiver,status;
+
+        getline(ss, id, ',');
+        getline(ss, sender, ',');
+        getline(ss, receiver, ',');
+        getline(ss, status, ',');   
+        
+        if (parcelCount < 1000) {
+            parcels[parcelCount].parcelID = stoi(id);
+            parcels[parcelCount].senderName = sender;
+            parcels[parcelCount].receiverName = receiver;
+            parcels[parcelCount].status = status;
+
+            parcelCount++;  
+        }
+    }
+    inFile.close();
+
+    cout << parcelCount << " parcel records loaded successfully." << endl;
+
+}      
