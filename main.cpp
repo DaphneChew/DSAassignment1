@@ -68,26 +68,46 @@ class ParcelManagement{
             }
         }
 
-        // Sorting Methos
-        void bubbleSortParcels(Parcel parcels[], int n,int &comp, int &swap) {
+        // Sorting Method
+        void bubbleSortParcels(Parcel parcels[], int n,int &comp, int &swap, int order) {
             comp = 0;
             swap = 0;
             Parcel temp;
             bool sorted = false;
-            for( int pass =1; (pass<n)&&!sorted; ++pass){
-                sorted = true;
-                for (int x=0; x < n-pass; ++x){
-                    comp++; // Count each ID comparison
-                    if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
-                        temp = parcels[x];
-                        parcels[x]= parcels[x+1];
-                        parcels[x+1] = temp;
-                        swap++; // Count each completed swap
-                        sorted = false;
+            
+            if(order == 1){
+                for( int pass =1; (pass<n)&&!sorted; ++pass){
+                    sorted = true;
+                    for (int x=0; x < n-pass; ++x){
+                        comp++; // Count each ID comparison
+                        if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
+                            temp = parcels[x];
+                            parcels[x]= parcels[x+1];
+                            parcels[x+1] = temp;
+                            swap++; // Count each completed swap
+                            sorted = false;
+                        }
                     }
                 }
             }
+            else if(order == 2){
+            for( int pass =1; (pass<n)&&!sorted; ++pass){
+                    sorted = true;
+                    for (int x=0; x < n-pass; ++x){
+                        comp++; // Count each ID comparison
+                        if (parcels[x].getParcelID() < parcels[x + 1].getParcelID()){
+                            temp = parcels[x];
+                            parcels[x]= parcels[x+1];
+                            parcels[x+1] = temp;
+                            swap++; // Count each completed swap
+                            sorted = false;
+                        }
+                    }
+                }
+            }
+
         }
+
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
             if (first < last)
@@ -166,6 +186,7 @@ class ParcelManagement{
 
         Parcel binarySearchParcel(int id, Parcel arr[], int& comp)
         {
+            comp = 0;
             bool found = false;
             int index = -1;
             int MiIDDLE, LEFT=0, RIGHT=parcelsCount-1;
@@ -200,7 +221,7 @@ class ParcelManagement{
             }
 
             string line;
-            getline(inFile,line); //skip the header line
+            getline(inFile,line); // skip the header line
 
             for( int i = 0; i < n ; i++){
                 if (!getline(inFile, line))
@@ -214,14 +235,11 @@ class ParcelManagement{
                 getline(ss, receiver, ',');
                 getline(ss, status, ',');   
                 
-                if (parcelCount < 1000) {
-                    parcels[parcelCount].parcelID = stoi(id);
-                    parcels[parcelCount].senderName = sender;
-                    parcels[parcelCount].receiverName = receiver;
-                    parcels[parcelCount].status = status;
+                Parcel p(stoi(id), sender, receiver, status);
 
-                    parcelCount++;  
-                }
+                pacels[parcelsCount] = p;
+                parcelsCount++;
+
             }
             inFile.close();
 
@@ -258,12 +276,108 @@ class Admin:public User{
         string getAdminID() const { return adminID; }
         string getRole() const override { return "Admin"; }
 
+        void adminMenu(){
+            int choice;
+            do{
+                cout << "Admin menu" << endl;
+                cout << " 1. Add new parcel " << endl;
+                cout << " 2. View all parcel " << endl;
+                cout << " 3. Log out " << endl;
+                cout << "Enter your choice (1-4): " ;
+                cin >> choice;
+
+                switch (choice)
+                {
+                case 1:
+                    int parcelID;
+                    string sender, receiver, status;
+
+                    cout << " Enter Parcel ID: ";
+                    cin >> parcelID;
+
+                    cin.ignore();
+
+                    cout << " Enter Sender name: ";
+                    getline(cin, sender);
+
+                    cout << " Enter Receiver name: ";
+                    getline(cin, receiver);
+
+                    cout << " Enter status: ";
+                    getline(cin, status);
+
+                    admin.addParcel(pm, parcelID, sender, receiver, status);
+
+                    cout << " Parcel " << parcelID << " added successfully!" << endl;
+
+                    break;
+                
+                case 2:
+                    admin.viewAllParcel(pm);
+                    break;
+
+                case 3:
+                    cout << "Logging out..." << endl;
+                    break:
+
+                
+                default:
+                    cout << "Invalid choice. Please try again." << endl;
+                    break;
+
+                }while(choice !=3);
+
+        }
+
         void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
             pm.addParcel(parcelID, senderName, receiverName, status);
         }
 
         void viewAllParcels(ParcelManagement& pm){
+
+            int sortOption, sortOrder;
+            int comp = 0, swap = 0 ;
+
+/* 
+            cout << "View All Parcel" << endl;
+            cout << " Sort parcel by: " << endl;
+            cout << " 1. Parcel ID " << endl;
+            cout << " 2. Sender Name " << endl;
+            cout << " 3. Receiver Name " << endl;
+            cout << " 4. Status " << endl;
+            cout << " 0. Back to previous menu" << endl;
+            cout << "Please select your option (0-4): ";
+            cin >> sortOption;
+            cout << endl;
+
+            while(sortOption < 0 || sortOption > 4){
+                cout << "Invalid option, please select between 0 and 4." << endl;
+                cout << "Please select your option (0-4): ";
+                cin >> sortOption;
+            }
+
+            if(sortOption==0){ return; }
+ */           
+            cout << "Select sorting order: " << endl;
+            cout << " 1. Ascending  (A-Z / Smallest to Largest) " << endl;
+            cout << " 2. Descending (Z-A / Largest to Smallest) " << endl;
+            cout << " 0. Back to previous menu" << endl;
+            cout << "Enter your option (0-2): ";
+            cin >> sortOrder;
+            cout << endl;
+
+            while(sortOrder < 0 || sortOrder > 2){
+                cout << "Invalid option, select between 0 and 2." << endl;
+                cout << "Enter your option (0-2): ";
+                cin >> sortOrder;
+            }
+
+            if(sortOrder==0){ return; }
+
+            pm.bubbleSortParcels(parcels, n, comp, swap, sortOrder);
+
             pm.viewAllParcels();
+
         }
     };
       
@@ -274,7 +388,7 @@ class DeliveryStaff:public User{
     public:
         DeliveryStaff(string u, string p) : User(u, p), staffID(u) {}
         string getStaffID() const { return staffID; }
-        string getRole() const override { return "Delivery Staff"; 
+        string getRole() const override { return "Delivery Staff"; }
 
         void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
             pm.updateParcelStatus(parcelID, status);
@@ -298,3 +412,47 @@ class Customer:public User{
         }
 };
 
+int main(
+
+    ParcelManagement pm;
+    Admin admin("admin01","12345");
+    pm.loadFromFile("parcelsRecord.txt", 1000);
+
+    int choice;
+    do{
+        cout << "Parcel Delivery Tracking System" << endl;
+        cout << "Please selec your role:" << end;
+        cout << " 1. Customer " << endl;
+        cout << " 2. Delivery Staff " << endl;
+        cout << " 3. Admin " << endl;
+        cout << " 4. Exit program " << endl;
+        cout << "Enter your choice (1-4): " ;
+        cin >> choice;
+
+        switch (choice)
+        {
+        case 1:
+            /* code */
+            break;
+        
+        case 2:
+
+            break;
+
+        case 3:
+
+            break:
+
+        case 4:
+            cout << " Thank you for using this system " << endl;
+            cout << " Exiting program..." << endl;
+            break;
+        
+        default:
+            cout << "Invalid choice. Please try again." << endl;
+            break;
+
+        }while(choice !=0);
+    }
+
+}
