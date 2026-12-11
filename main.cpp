@@ -5,7 +5,7 @@
 #include <chrono>
 
 using namespace std;
-const int MAX_PARCELS = 100;
+const int MAX_PARCELS = 1500;
 
 class Parcel{
     private:
@@ -38,10 +38,22 @@ class ParcelManagement{
                 parcels[parcelsCount++] = p;
             }
         }
-        void updateParcelStatus(int index, const string& status) {
-            if (index >= 0 && index < parcelsCount) {
-                parcels[index].setParcelStatus(status);
+        bool updateParcelStatus(int parcelID, const string& status, int &sortComp, int &sortSwap, int &searchComp) {
+            sortComp = 0, sortSwap = 0, searchComp = 0;
+            if (parcelsCount == 0) {
+                return false; // No parcels to update
             }
+            quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
+            Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
+            if (found.getParcelID() != 0) {
+                for (int i = 0; i < parcelsCount; ++i) {
+                    if (parcels[i].getParcelID() == parcelID) {
+                        parcels[i].setParcelStatus(status);
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         // new function
@@ -172,6 +184,8 @@ class ParcelManagement{
                     arr[bottom]=arr[top];
                     arr[top]=temp;
                     swap++;
+                    bottom++;
+                    top--;
                 }
                 else
                 {
@@ -562,8 +576,7 @@ class Customer:public User{
                 {
                 case 1:{
                     int parcelID;
-                    int comp, swap;
-                    int searchComp;
+                    int comp=0, swap=0,searchComp=0;
                     string status;
 
                     cout << "Enter Parcel ID: ";
