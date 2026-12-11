@@ -37,13 +37,17 @@ class ParcelManagement{
                 parcels[parcelsCount++] = p;
             }
         }
-        void updateParcelStatus(int parcelID, const string& status) {
+        bool updateParcelStatus(int parcelID, const string& status) {
+            int comp = 0, swap = 0;
+            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
+            Parcel found = binarySearchParcel(parcelID, parcels, comp);
             for (int i = 0; i < parcelsCount; ++i) {
                 if (parcels[i].getParcelID() == parcelID) {
                     parcels[i].setParcelStatus(status);
-                    break;
+                    return true;
                 }
             }
+            return false;
         }
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
@@ -53,13 +57,17 @@ class ParcelManagement{
             }
             return "Parcel not found";
         }
-        string getParcelDetails(int parcelID) const {
-            for (int i = 0; i < parcelsCount; ++i) {
-                if (parcels[i].getParcelID() == parcelID) {
-                    return parcels[i].getParcelDetails();
-                }
+        string getParcelDetails(int parcelID) {
+            int comp = 0, swap = 0;
+            bubbleSortParcels(comp, swap, 1); 
+
+            Parcel found= binarySearchParcel(parcelID, parcels, comp);
+            if (found.getParcelID() != 0) {
+                return found.getParcelDetails();
             }
-            return "Parcel not found";
+            else {
+                return "Parcel not found";
+            }
         }
          
         void viewAllParcels() const {
@@ -497,6 +505,42 @@ class Customer:public User{
         string getCustomerID() const { return customerID; }
         string getRole() const override { return "Customer"; }
 
+        void customerMenu(ParcelManagement& pm){
+            int choice, parcelID;
+            do{
+                cout << "Customer menu" << endl;
+                cout << " 1. Check parcel status " << endl;
+                cout << " 2. View parcel details " << endl;
+                cout << " 3. Log out " << endl;
+                cout << "Enter your choice (1-3): " ;
+                cin >> choice;
+
+                switch (choice)
+                {
+                case 1:
+                    cout << "Enter Parcel ID: ";
+                    cin >> parcelID;
+                    checkParcelStatus(pm, parcelID);
+                    break;
+
+                case 2:
+                    cout << "Enter Parcel ID: ";
+                    cin >> parcelID;
+                    viewParcelDetails(pm, parcelID);
+                    break;
+
+                case 3:
+                    cout << "Logging out..." << endl;
+                    break;
+
+                default:
+                    cout << "Invalid choice. Please try again." << endl;
+                    cout << endl;
+                    break;
+                }
+            }while(choice !=3);
+        }
+
         void checkParcelStatus(ParcelManagement& pm, int parcelID){
             cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl;
         }
@@ -509,6 +553,7 @@ int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
+    Customer customer("customer01","12345");
     pm.loadFromFile("parcelsRecord.txt", 1000);
 
     int choice;
@@ -526,7 +571,7 @@ int main(){
         switch (choice)
         {
         case 1:
-            /* code */
+            customer.customerMenu(pm);
             break;
         
         case 2:
