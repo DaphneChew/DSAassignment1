@@ -42,6 +42,23 @@ class ParcelManagement{
                 parcels[index].setParcelStatus(status);
             }
         }
+
+        string checkParcelStatus(int parcelID, int &comp, int &swap, int &searchComp) {
+
+            comp = 0;
+            swap = 0;
+            searchComp = 0;
+            int index;
+
+            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
+            index = sequentialSearchParcels(parcelID, searchComp);
+            if (index == -1) {
+                return "Parcel not found!";
+            }
+
+            return parcels[index].getParcelStatus();
+        }
+
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
                 if (parcels[i].getParcelID() == parcelID) {
@@ -518,12 +535,26 @@ class Customer:public User{
 
                 switch (choice)
                 {
-                case 1:
+                case 1:{
+                    int parcelID;
+                    int comp, swap;
+                    int searchComp;
+                    string status;
+
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-                    checkParcelStatus(pm, parcelID);
-                    break;
 
+                    status = pm.checkParcelStatus(parcelID, comp, swap, searchComp);
+
+                    cout << "\nParcel Status: " << status << endl;
+                    cout << "\n=== Algorithm Analysis ===" << endl;
+                    cout << "Quick Sort Comparisons: " << comp << endl;
+                    cout << "Quick Sort Swaps: " << swap << endl;
+                    cout << "Sequential Search Comparisons: " << searchComp << endl;
+                    cout << endls;
+
+                    break;
+                }
                 case 2:
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
@@ -554,7 +585,7 @@ int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
-    DeliveryStaff deliveryStaff("deliveryStaff01","12345");
+    DeliveryStaff deliveryStaff("deliverystaff01","12345");
     Customer customer("customer01","12345");
     pm.loadFromFile("parcelsRecord.txt", 1000);
 
