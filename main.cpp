@@ -4,7 +4,7 @@
 #include <sstream>
 
 using namespace std;
-const int MAX_PARCELS = 1500;
+const int MAX_PARCELS = 10;
 
 class Parcel{
     private:
@@ -43,8 +43,8 @@ class ParcelManagement{
             }
         }
 
-        string checkParcelStatus(int parcelID, int &comp, int &swap, int &searchComp) {
-
+        // new function
+        string checkParcelStatus(int parcelID, int &comp, int &swap, int &searchComp) { 
             comp = 0;
             swap = 0;
             searchComp = 0;
@@ -242,7 +242,7 @@ class ParcelManagement{
             string line;
             getline(inFile,line); // skip the header line
 
-            for( int i = 0; i < n ; i++){
+            for( int i = 0; i < n && parcelsCount ; i++){
                 if (!getline(inFile, line))
                     break;
 
@@ -551,7 +551,7 @@ class Customer:public User{
                     cout << "Quick Sort Comparisons: " << comp << endl;
                     cout << "Quick Sort Swaps: " << swap << endl;
                     cout << "Sequential Search Comparisons: " << searchComp << endl;
-                    cout << endls;
+                    cout << endl;
 
                     break;
                 }
