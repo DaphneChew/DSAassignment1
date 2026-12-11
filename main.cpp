@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <sstream>
 
 using namespace std;
 const int MAX_PARCELS = 1500;
@@ -60,11 +61,14 @@ class ParcelManagement{
             }
             return "Parcel not found";
         }
+         
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
                 cout << pacels[i].getParcelDetails() << endl;
             }
         }
+
+        // Sorting Methos
         void bubbleSortParcels(Parcel parcels[], int n,int &comp, int &swap) {
             comp = 0;
             swap = 0;
@@ -126,6 +130,8 @@ class ParcelManagement{
             return cutPoint;
             } 
 
+
+        // searching method
         int sequentialSearchParcels(int key, Parcel parcels[], int n, int &comp){
             comp = 0;
             int p;
@@ -182,6 +188,46 @@ class ParcelManagement{
             else
                 return Parcel(); // Return an empty Parcel object if not found
         }
+
+        void loadFromFile(string filename, int n)
+        {
+            int parcelCount = 0;
+            ifstream inFile(filename);
+
+            if(!inFile){
+                cout << "Fail to open " << filename << endl;
+                return;
+            }
+
+            string line;
+            getline(inFile,line); //skip the header line
+
+            for( int i = 0; i < n ; i++){
+                if (!getline(inFile, line))
+                    break;
+
+                stringstream ss(line);
+                string id,  sender, receiver,status;
+
+                getline(ss, id, ',');
+                getline(ss, sender, ',');
+                getline(ss, receiver, ',');
+                getline(ss, status, ',');   
+                
+                if (parcelCount < 1000) {
+                    parcels[parcelCount].parcelID = stoi(id);
+                    parcels[parcelCount].senderName = sender;
+                    parcels[parcelCount].receiverName = receiver;
+                    parcels[parcelCount].status = status;
+
+                    parcelCount++;  
+                }
+            }
+            inFile.close();
+
+            cout << parcelCount << " parcel records loaded successfully." << endl;
+
+        }  
 };
 
 class User{
@@ -211,9 +257,11 @@ class Admin:public User{
         Admin(string u, string p) : User(u, p), adminID(u) {}
         string getAdminID() const { return adminID; }
         string getRole() const override { return "Admin"; }
+
         void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
             pm.addParcel(parcelID, senderName, receiverName, status);
         }
+
         void viewAllParcels(ParcelManagement& pm){
             pm.viewAllParcels();
         }
@@ -226,7 +274,8 @@ class DeliveryStaff:public User{
     public:
         DeliveryStaff(string u, string p) : User(u, p), staffID(u) {}
         string getStaffID() const { return staffID; }
-        string getRole() const override { return "Delivery Staff"; }
+        string getRole() const override { return "Delivery Staff"; 
+
         void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
             pm.updateParcelStatus(parcelID, status);
         }
@@ -240,6 +289,7 @@ class Customer:public User{
         Customer(string u, string p) : User(u, p), customerID(u) {}
         string getCustomerID() const { return customerID; }
         string getRole() const override { return "Customer"; }
+
         void checkParcelStatus(ParcelManagement& pm, int parcelID){
             cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl;
         }
