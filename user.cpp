@@ -1,45 +1,27 @@
-#include <iostream>
-#include <string>
-using namespace std;
+#include "user.h"
 
-class User{
+User::User(string u, string p) {
+    username = u;
+    password = p;
+}
 
-protected:
-    string username;
-    string password;
+bool User::login(string u, string p) {
+    return (username == u && password == p);
+}
 
-public:
-    // Constructor
-    User(string u, string p){
-        username = u;
-        password = p;
-    }
+void User::setUsername(string u) {
+    username = u;
+}
 
-    bool login(string u, string p){
-        return (username == u && password ==p);
-    }
+void User::setPassword(string p) {
+    password = p;
+}
 
-    void setUsername(string u){
-        username = u;
-    }
+string User::getUsername() {
+    return username;
+}
 
-    void setPassword(string p){
-        password = p;
-    }
-
-    string getUsername() const{
-        return username;
-    }
-
-/*    string getPassword(){
-        return password;
-    }
-*/
-    virtual string getRole() = 0;
-
-    void displayUser() const{
-        cout << "Username: " << username << endl;
-        cout << "Role : " << getRole() << endl ;
-    }
-
-};
+void User::displayUser() {
+    cout << "Username: " << username << endl;
+    cout << "Role: " << getRole() << endl;
+}
