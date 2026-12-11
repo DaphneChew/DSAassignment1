@@ -152,12 +152,12 @@ class ParcelManagement{
 
 
         // searching method
-        int sequentialSearchParcels(int key, Parcel parcels[], int n, int &comp){
+        int sequentialSearchParcels(int key, int &comp){
             comp = 0;
             int p;
             int index = -1;
 
-            for( p=0; p < n; p++){
+            for( p=0; p < parcelsCount; p++){
                 comp++;
                 if(key == parcels[p].getParcelID()){
                     index = p;
@@ -166,6 +166,7 @@ class ParcelManagement{
             }
             return index;
         }
+
 
         int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
             comp = 0;
@@ -401,6 +402,7 @@ class DeliveryStaff:public User{
 
         void deliveryStaffnMenu(ParcelManagement& pm){
             int parcelID,choice, statusChoice;
+            int comp, swap;
             string status;
 
             do{
@@ -459,6 +461,8 @@ class DeliveryStaff:public User{
                                 break;
                             }
                         }while(choice !=6);
+
+                        pm.quickSortParcels(first, last,  comp, swap);
                         
                         updateParcelStatus(pm, parcelID, status);
 
