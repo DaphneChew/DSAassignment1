@@ -108,15 +108,16 @@ class ParcelManagement{
 
         }
 
-        void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
+        void quickSortParcels(int first, int last, int &comp, int &swap) {
             int cut;
             if (first < last)
              {
-                cut = partition(arr, first, last, comp, swap);
-                quickSortParcels(arr, first, cut, comp, swap);
-                quickSortParcels(arr, cut + 1, last, comp, swap);
+                cut = partition(first, last, comp, swap);
+                quickSortParcels(first, cut, comp, swap);
+                quickSortParcels(cut + 1, last, comp, swap);
             }
         }
+
         int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
             int pivot = arr[first].getParcelID();
             Parcel temp;
