@@ -64,7 +64,7 @@ class ParcelManagement{
          
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
-                cout << parcels[i].getParcelDetails() << endl;
+                cout << i << ". " << parcels[i].getParcelDetails() << endl;
             }
         }
 
@@ -284,7 +284,7 @@ class Admin:public User{
                 cout << " 1. Add new parcel " << endl;
                 cout << " 2. View all parcel " << endl;
                 cout << " 3. Log out " << endl;
-                cout << "Enter your choice (1-4): " ;
+                cout << "Enter your choice (1-3): " ;
                 cin >> choice;
 
                 switch (choice)
@@ -326,6 +326,7 @@ class Admin:public User{
                 
                 default:{
                     cout << "Invalid choice. Please try again." << endl;
+                    cout << endl;
                     break;
                 }
 
@@ -366,22 +367,25 @@ class Admin:public User{
             cout << "Select sorting order: " << endl;
             cout << " 1. Ascending  (A-Z / Smallest to Largest) " << endl;
             cout << " 2. Descending (Z-A / Largest to Smallest) " << endl;
-            cout << " 0. Back to previous menu" << endl;
+            cout << " 3. Back to previous menu" << endl;
             cout << "Enter your option (0-2): ";
             cin >> sortOrder;
             cout << endl;
 
-            while(sortOrder < 0 || sortOrder > 2){
+            while(sortOrder < 0 || sortOrder > 3){
                 cout << "Invalid option, select between 0 and 2." << endl;
-                cout << "Enter your option (0-2): ";
+                cout << "Enter your option (0-3): ";
                 cin >> sortOrder;
             }
 
-            if(sortOrder==0){ return; }
+            if(sortOrder==3){ return; }
 
             pm.bubbleSortParcels(comp, swap, sortOrder);
 
+            cout << "---Parcel List: ---";
             pm.viewAllParcels();
+
+            cout << endl;
 
         }
     };
@@ -456,6 +460,7 @@ int main(){
         
         default:
             cout << "Invalid choice. Please try again." << endl;
+            cout << endl;
             break;
 
         }
