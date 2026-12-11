@@ -399,6 +399,90 @@ class DeliveryStaff:public User{
         string getStaffID() const { return staffID; }
         string getRole() const override { return "Delivery Staff"; }
 
+        void deliveryStaffnMenu(ParcelManagement& pm){
+            int parcelID,choice, statusChoice;
+            string status;
+
+            do{
+                cout << "Delivery Staff menu" << endl;
+                cout << "=== Update Parcel Status === " << endl;
+                cout << "1. Change parcel status" << endl;
+                cout << "2. Log out " << endl;
+                cout << "Enter your choice: " ;
+                cin >> choice;
+
+                switch(choice)
+                {
+                    case(1):{
+                        cout << "Enter parcelID: " ;
+                        cin >> parcelID;
+
+                        do{ 
+                            cout << "Choose status: " << endl;
+                            cout << " 1. Pending " << endl;
+                            cout << " 2. Picked Up " << endl;
+                            cout << " 3. In Transit " << endl;
+                            cout << " 4. Out for Delivery " << endl;
+                            cout << " 5. Delivered " << endl;
+                            cout << " 6. Cancle to change status " << endl;
+                            cout << "Enter your choice: ";
+                            cin >> statusChoice;
+                            cout << endl;
+
+                            switch (choice)
+                            {
+                            case 1:
+                                status = "Pending";
+                                break;
+
+                            case 2:
+                                status = "Picked Up";
+                                break;
+
+                            case 3:
+                                status = "In Transit";
+                                break;
+                            
+                            case 4:
+                                status = "Out For Delivery";
+                                break;
+                            
+                            case 5:
+                                status = "Delivered";
+                                break;
+
+                            case 6:
+                                break;
+
+                            default:
+                                cout << "Invalid choice, please enter number between 1 and 5." << endl;
+                                break;
+                            }
+                        }while(choice !=6);
+                        
+                        updateParcelStatus(pm, parcelID, status);
+
+                        cout << "Parcel status is changed." << endl;
+                        
+                        cout << endl;
+                        break;
+                    }
+
+                    case(2):{
+                        cout << "Logging out..." << endl;
+                        break;
+                    }
+                        
+                    default:{
+                        cout << "Invalid choice. Please try again." << endl;
+                        cout << endl;
+                        break;
+                    }
+                }
+
+            }while(choice !=2);
+        }
+
         void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
             pm.updateParcelStatus(parcelID, status);
         }
