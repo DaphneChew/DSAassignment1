@@ -27,36 +27,36 @@ class Parcel{
 
 class ParcelManagement{
     private:
-        Parcel pacels[MAX_PARCELS];
+        Parcel parcels[MAX_PARCELS];
         int parcelsCount;
     public:
         ParcelManagement() : parcelsCount(0) {}
         void addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
             if (parcelsCount < MAX_PARCELS) {
                 Parcel p(parcelID, senderName, receiverName, status);
-                pacels[parcelsCount++] = p;
+                parcels[parcelsCount++] = p;
             }
         }
         void updateParcelStatus(int parcelID, const string& status) {
             for (int i = 0; i < parcelsCount; ++i) {
-                if (pacels[i].getParcelID() == parcelID) {
-                    pacels[i].setParcelStatus(status);
+                if (parcels[i].getParcelID() == parcelID) {
+                    parcels[i].setParcelStatus(status);
                     break;
                 }
             }
         }
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
-                if (pacels[i].getParcelID() == parcelID) {
-                    return pacels[i].getParcelStatus();
+                if (parcels[i].getParcelID() == parcelID) {
+                    return parcels[i].getParcelStatus();
                 }
             }
             return "Parcel not found";
         }
         string getParcelDetails(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
-                if (pacels[i].getParcelID() == parcelID) {
-                    return pacels[i].getParcelDetails();
+                if (parcels[i].getParcelID() == parcelID) {
+                    return parcels[i].getParcelDetails();
                 }
             }
             return "Parcel not found";
@@ -64,21 +64,21 @@ class ParcelManagement{
          
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
-                cout << pacels[i].getParcelDetails() << endl;
+                cout << parcels[i].getParcelDetails() << endl;
             }
         }
 
         // Sorting Method
-        void bubbleSortParcels(Parcel parcels[], int n,int &comp, int &swap, int order) {
+        void bubbleSortParcels(int &comp, int &swap, int order) {
             comp = 0;
             swap = 0;
             Parcel temp;
             bool sorted = false;
             
             if(order == 1){
-                for( int pass =1; (pass<n)&&!sorted; ++pass){
+                for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
                     sorted = true;
-                    for (int x=0; x < n-pass; ++x){
+                    for (int x=0; x <(parcelsCount-pass); ++x){
                         comp++; // Count each ID comparison
                         if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
                             temp = parcels[x];
@@ -91,9 +91,9 @@ class ParcelManagement{
                 }
             }
             else if(order == 2){
-            for( int pass =1; (pass<n)&&!sorted; ++pass){
+            for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
                     sorted = true;
-                    for (int x=0; x < n-pass; ++x){
+                    for (int x=0; x < parcelsCount-pass; ++x){
                         comp++; // Count each ID comparison
                         if (parcels[x].getParcelID() < parcels[x + 1].getParcelID()){
                             temp = parcels[x];
@@ -212,7 +212,7 @@ class ParcelManagement{
 
         void loadFromFile(string filename, int n)
         {
-            int parcelCount = 0;
+            int loadedCount = 0;
             ifstream inFile(filename);
 
             if(!inFile){
@@ -237,13 +237,14 @@ class ParcelManagement{
                 
                 Parcel p(stoi(id), sender, receiver, status);
 
-                pacels[parcelsCount] = p;
+                parcels[parcelsCount] = p;
                 parcelsCount++;
+                loadedCount++;
 
             }
             inFile.close();
 
-            cout << parcelCount << " parcel records loaded successfully." << endl;
+            cout << loadedCount << " parcel records loaded successfully." << endl;
 
         }  
 };
@@ -276,7 +277,7 @@ class Admin:public User{
         string getAdminID() const { return adminID; }
         string getRole() const override { return "Admin"; }
 
-        void adminMenu(){
+        void adminMenu(ParcelManagement& pm){
             int choice;
             do{
                 cout << "Admin menu" << endl;
@@ -288,7 +289,7 @@ class Admin:public User{
 
                 switch (choice)
                 {
-                case 1:
+                case 1:{
                     int parcelID;
                     string sender, receiver, status;
 
@@ -306,26 +307,30 @@ class Admin:public User{
                     cout << " Enter status: ";
                     getline(cin, status);
 
-                    admin.addParcel(pm, parcelID, sender, receiver, status);
+                    addParcel(pm, parcelID, sender, receiver, status);
 
                     cout << " Parcel " << parcelID << " added successfully!" << endl;
 
                     break;
-                
-                case 2:
-                    admin.viewAllParcel(pm);
+                }
+
+                case 2:{
+                    viewAllParcels(pm);
                     break;
+                }
 
-                case 3:
+                case 3:{
                     cout << "Logging out..." << endl;
-                    break:
-
+                    break;
+                }
                 
-                default:
+                default:{
                     cout << "Invalid choice. Please try again." << endl;
                     break;
+                }
 
-                }while(choice !=3);
+                }
+            }while(choice !=3);
 
         }
 
@@ -374,7 +379,7 @@ class Admin:public User{
 
             if(sortOrder==0){ return; }
 
-            pm.bubbleSortParcels(parcels, n, comp, swap, sortOrder);
+            pm.bubbleSortParcels(comp, swap, sortOrder);
 
             pm.viewAllParcels();
 
@@ -412,7 +417,7 @@ class Customer:public User{
         }
 };
 
-int main(
+int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
@@ -421,13 +426,14 @@ int main(
     int choice;
     do{
         cout << "Parcel Delivery Tracking System" << endl;
-        cout << "Please selec your role:" << end;
+        cout << "Please selec your role:" << endl;
         cout << " 1. Customer " << endl;
         cout << " 2. Delivery Staff " << endl;
         cout << " 3. Admin " << endl;
         cout << " 4. Exit program " << endl;
         cout << "Enter your choice (1-4): " ;
         cin >> choice;
+        cout << endl;
 
         switch (choice)
         {
@@ -440,8 +446,8 @@ int main(
             break;
 
         case 3:
-
-            break:
+            admin.adminMenu(pm);
+            break;
 
         case 4:
             cout << " Thank you for using this system " << endl;
@@ -452,7 +458,6 @@ int main(
             cout << "Invalid choice. Please try again." << endl;
             break;
 
-        }while(choice !=0);
-    }
-
+        }
+    }while(choice !=4);
 }
