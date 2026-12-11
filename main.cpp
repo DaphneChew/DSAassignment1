@@ -37,12 +37,9 @@ class ParcelManagement{
                 parcels[parcelsCount++] = p;
             }
         }
-        void updateParcelStatus(int parcelID, const string& status) {
-            for (int i = 0; i < parcelsCount; ++i) {
-                if (parcels[i].getParcelID() == parcelID) {
-                    parcels[i].setParcelStatus(status);
-                    break;
-                }
+        void updateParcelStatus(int index, const string& status) {
+            if (index >= 0 && index < parcelsCount) {
+                parcels[index].setParcelStatus(status);
             }
         }
         string getParcelStatus(int parcelID) const {
@@ -118,8 +115,8 @@ class ParcelManagement{
             }
         }
 
-        int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
-            int pivot = arr[first].getParcelID();
+        int partition(int first, int last, int &comp, int &swap) {
+            int pivot = parcels[first].getParcelID();
             Parcel temp;
             int loop, cutPoint, bottom, top;
             bottom = first;
@@ -127,19 +124,19 @@ class ParcelManagement{
             loop = 1;
             while (loop)
                 {
-                while (arr[top].getParcelID()>pivot)
+                while (parcels[top].getParcelID()>pivot)
                 {   comp++;
                     top--;
                 }
-                while(arr[bottom].getParcelID()<pivot)
+                while(parcels[bottom].getParcelID()<pivot)
                     {comp++;
                     bottom++;
                 }
                 if (bottom<top)
                 {
-                    temp=arr[bottom];
-                    arr[bottom]=arr[top];
-                    arr[top]=temp;
+                    temp=parcels[bottom];
+                    parcels[bottom]=parcels[top];
+                    parcels[top]=temp;
                     swap++;
                 }
                 else
@@ -374,7 +371,7 @@ class Admin:public User{
             cin >> sortOrder;
             cout << endl;
 
-            while(sortOrder < 0 || sortOrder > 3){
+            while(sortOrder < 1 || sortOrder > 3){
                 cout << "Invalid option, select between 0 and 2." << endl;
                 cout << "Enter your option (0-3): ";
                 cin >> sortOrder;
@@ -420,19 +417,28 @@ class DeliveryStaff:public User{
                         cout << "Enter parcelID: " ;
                         cin >> parcelID;
 
+                        int index = pm.sequentialSearchParcels(parcelID, comp);
+                        if (index == -1) {
+                            cout << "Parcel not found!" << endl;
+                            cout << endl;
+                            break;
+                        }
+
+                        cout << "Current parcel status: " << pm.getParcelStatus(parcelID) << endl;
+
+                        cout << "Choose status: " << endl;
+                        cout << " 1. Pending " << endl;
+                        cout << " 2. Picked Up " << endl;
+                        cout << " 3. In Transit " << endl;
+                        cout << " 4. Out for Delivery " << endl;
+                        cout << " 5. Delivered " << endl;
+                        cout << " 6. Cancle to change status " << endl;
+
                         do{ 
-                            cout << "Choose status: " << endl;
-                            cout << " 1. Pending " << endl;
-                            cout << " 2. Picked Up " << endl;
-                            cout << " 3. In Transit " << endl;
-                            cout << " 4. Out for Delivery " << endl;
-                            cout << " 5. Delivered " << endl;
-                            cout << " 6. Cancle to change status " << endl;
                             cout << "Enter your choice: ";
                             cin >> statusChoice;
-                            cout << endl;
 
-                            switch (choice)
+                            switch (statusChoice)
                             {
                             case 1:
                                 status = "Pending";
@@ -461,15 +467,14 @@ class DeliveryStaff:public User{
                                 cout << "Invalid choice, please enter number between 1 and 5." << endl;
                                 break;
                             }
-                        }while(choice !=6);
+                        }while(statusChoice < 1 || statusChoice > 6);
 
-                        pm.quickSortParcels(first, last,  comp, swap);
-                        
-                        updateParcelStatus(pm, parcelID, status);
-
-                        cout << "Parcel status is changed." << endl;
-                        
-                        cout << endl;
+                        if (statusChoice >= 1 && statusChoice <= 5) {
+                            pm.updateParcelStatus(index, status);
+                            cout << "Parcel status is changed." << endl;
+                            cout << "New Status: " << status << endl;
+                            cout << endl;
+                        }
                         break;
                     }
 
@@ -488,8 +493,8 @@ class DeliveryStaff:public User{
             }while(choice !=2);
         }
 
-        void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
-            pm.updateParcelStatus(parcelID, status);
+        void updateParcelStatus(ParcelManagement& pm, int index, const string& status){
+            pm.updateParcelStatus(index, status);
         }
 };
 
@@ -514,6 +519,7 @@ int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
+    DeliveryStaff deliveryStaff("deliveryStaff01","12345");
     pm.loadFromFile("parcelsRecord.txt", 1000);
 
     int choice;
@@ -535,7 +541,7 @@ int main(){
             break;
         
         case 2:
-
+            deliveryStaff.deliveryStaffnMenu(pm);
             break;
 
         case 3:
