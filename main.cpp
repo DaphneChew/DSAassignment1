@@ -37,17 +37,10 @@ class ParcelManagement{
                 parcels[parcelsCount++] = p;
             }
         }
-        bool updateParcelStatus(int parcelID, const string& status) {
-            int comp = 0, swap = 0;
-            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
-            Parcel found = binarySearchParcel(parcelID, parcels, comp);
-            for (int i = 0; i < parcelsCount; ++i) {
-                if (parcels[i].getParcelID() == parcelID) {
-                    parcels[i].setParcelStatus(status);
-                    return true;
-                }
+        void updateParcelStatus(int index, const string& status) {
+            if (index >= 0 && index < parcelsCount) {
+                parcels[index].setParcelStatus(status);
             }
-            return false;
         }
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
@@ -160,18 +153,19 @@ class ParcelManagement{
 
 
         // searching method
-        int sequentialSearchParcels(int key, Parcel parcels[], int n, int &comp){
+        int sequentialSearchParcels(int key, int &comp) {
             comp = 0;
-            int p;
             int index = -1;
 
-            for( p=0; p < n; p++){
+            for (int p = 0; p < parcelsCount; p++) {
                 comp++;
-                if(key == parcels[p].getParcelID()){
+
+                if (key == parcels[p].getParcelID()) {
                     index = p;
                     break;
                 }
             }
+
             return index;
         }
 
@@ -407,92 +401,99 @@ class DeliveryStaff:public User{
         string getStaffID() const { return staffID; }
         string getRole() const override { return "Delivery Staff"; }
 
-        void deliveryStaffnMenu(ParcelManagement& pm){
-            int parcelID,choice, statusChoice;
+        void deliveryStaffnMenu(ParcelManagement& pm) {
+            int parcelID, choice, statusChoice;
+            int comp = 0;
             string status;
 
-            do{
+            do {
                 cout << "Delivery Staff menu" << endl;
-                cout << "=== Update Parcel Status === " << endl;
+                cout << "=== Update Parcel Status ===" << endl;
                 cout << "1. Change parcel status" << endl;
-                cout << "2. Log out " << endl;
-                cout << "Enter your choice: " ;
+                cout << "2. Log out" << endl;
+                cout << "Enter your choice: ";
                 cin >> choice;
 
-                switch(choice)
-                {
-                    case(1):{
-                        cout << "Enter parcelID: " ;
+                switch (choice) {
+                    case 1: {
+                        cout << "Enter Parcel ID: ";
                         cin >> parcelID;
 
-                        do{ 
-                            cout << "Choose status: " << endl;
-                            cout << " 1. Pending " << endl;
-                            cout << " 2. Picked Up " << endl;
-                            cout << " 3. In Transit " << endl;
-                            cout << " 4. Out for Delivery " << endl;
-                            cout << " 5. Delivered " << endl;
-                            cout << " 6. Cancle to change status " << endl;
+                        // Step 1: Search for the parcel
+                        int index = pm.sequentialSearchParcels(parcelID, comp);
+
+                        if (index == -1) {
+                            cout << "Parcel not found!" << endl;
+                            break;
+                        }
+
+                        // Step 2: Display current status
+                        cout << "Current parcel status: "
+                            << pm.getParcelStatus(parcelID) << endl;
+
+                        // Step 3: Select new status
+                        cout << "\nChoose new status:" << endl;
+                        cout << "1. Pending" << endl;
+                        cout << "2. Picked Up" << endl;
+                        cout << "3. In Transit" << endl;
+                        cout << "4. Out for Delivery" << endl;
+                        cout << "5. Delivered" << endl;
+                        cout << "6. Cancel" << endl;
+
+                        do {
                             cout << "Enter your choice: ";
                             cin >> statusChoice;
-                            cout << endl;
 
-                            switch (choice)
-                            {
-                            case 1:
-                                status = "Pending";
-                                break;
-
-                            case 2:
-                                status = "Picked Up";
-                                break;
-
-                            case 3:
-                                status = "In Transit";
-                                break;
-                            
-                            case 4:
-                                status = "Out For Delivery";
-                                break;
-                            
-                            case 5:
-                                status = "Delivered";
-                                break;
-
-                            case 6:
-                                break;
-
-                            default:
-                                cout << "Invalid choice, please enter number between 1 and 5." << endl;
-                                break;
+                            switch (statusChoice) {
+                                case 1:
+                                    status = "Pending";
+                                    break;
+                                case 2:
+                                    status = "Picked Up";
+                                    break;
+                                case 3:
+                                    status = "In Transit";
+                                    break;
+                                case 4:
+                                    status = "Out For Delivery";
+                                    break;
+                                case 5:
+                                    status = "Delivered";
+                                    break;
+                                case 6:
+                                    cout << "Status update cancelled." << endl;
+                                    break;
+                                default:
+                                    cout << "Invalid choice. Please enter 1-6." << endl;
                             }
-                        }while(choice !=6);
-                        
-                        updateParcelStatus(pm, parcelID, status);
+                        } while (statusChoice < 1 || statusChoice > 6);
 
-                        cout << "Parcel status is changed." << endl;
-                        
-                        cout << endl;
+                        // Step 4: Update parcel status
+                        if (statusChoice >= 1 && statusChoice <= 5) {
+                            pm.updateParcelStatus(index, status);
+
+                            cout << "Parcel status changed successfully!" << endl;
+                            cout << "New Status: " << status << endl;
+                        }
+
                         break;
                     }
 
-                    case(2):{
+                    case 2:
                         cout << "Logging out..." << endl;
                         break;
-                    }
-                        
-                    default:{
+
+                    default:
                         cout << "Invalid choice. Please try again." << endl;
-                        cout << endl;
-                        break;
-                    }
                 }
 
-            }while(choice !=2);
+                cout << endl;
+
+            } while (choice != 2);
         }
 
-        void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
-            pm.updateParcelStatus(parcelID, status);
+        void updateParcelStatus(ParcelManagement& pm, int index, const string& status){
+            pm.updateParcelStatus(index, status);
         }
 };
 
@@ -553,6 +554,7 @@ int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
+    DeliveryStaff deliveryStaff("deliveryStaff01","12345");
     Customer customer("customer01","12345");
     pm.loadFromFile("parcelsRecord.txt", 1000);
 
@@ -575,7 +577,7 @@ int main(){
             break;
         
         case 2:
-
+            deliveryStaff.deliveryStaffnMenu(pm);
             break;
 
         case 3:
