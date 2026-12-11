@@ -2,9 +2,10 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <chrono>
 
 using namespace std;
-const int MAX_PARCELS = 1500;
+const int MAX_PARCELS = 100;
 
 class Parcel{
     private:
@@ -37,23 +38,27 @@ class ParcelManagement{
                 parcels[parcelsCount++] = p;
             }
         }
-        bool updateParcelStatus(int parcelID, const string& status, int& comp, int& swap, int& searchComp) {
-            comp = 0, swap = 0, searchComp = 0;
-            if (parcelsCount <= 0) {
-                return false;
-            }
-            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
-            Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
-            if (found.getParcelID() != 0) {
-                for (int i = 0; i < parcelsCount; ++i) {
-                    if (parcels[i].getParcelID() == parcelID) {
-                        parcels[i].setParcelStatus(status);
-                        return true;
-                    }
-            else {
-                return false;
+        void updateParcelStatus(int index, const string& status) {
+            if (index >= 0 && index < parcelsCount) {
+                parcels[index].setParcelStatus(status);
             }
         }
+
+        // new function
+        string checkParcelStatus(int parcelID, int &comp, int &swap, int &searchComp) { 
+            comp = 0;
+            swap = 0;
+            searchComp = 0;
+            int index;
+            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
+            index = sequentialSearchParcels(parcelID, searchComp);
+            if (index == -1) {
+                return "Parcel not found!";
+            }
+
+            return parcels[index].getParcelStatus();
+        }
+
         string getParcelStatus(int parcelID) const {
             for (int i = 0; i < parcelsCount; ++i) {
                 if (parcels[i].getParcelID() == parcelID) {
@@ -77,7 +82,7 @@ class ParcelManagement{
          
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
-                cout << i << ". " << parcels[i].getParcelDetails() << endl;
+                cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
             }
         }
 
@@ -88,6 +93,7 @@ class ParcelManagement{
             Parcel temp;
             bool sorted = false;
             
+            auto start = chrono::high_resolution_clock::now();
             if(order == 1){
                 for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
                     sorted = true;
@@ -118,16 +124,29 @@ class ParcelManagement{
                     }
                 }
             }
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Bubble Sort Execution Time: " << duration.count() << " microseconds" << endl;
 
         }
 
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
+            bool firstCall = (first == 0 && last == parcelsCount - 1);
+            auto start = chrono::high_resolution_clock::now();
             if (first < last)
              {
                 cut = partition(arr, first, last, comp, swap);
                 quickSortParcels(arr, first, cut, comp, swap);
                 quickSortParcels(arr, cut + 1, last, comp, swap);
+            }
+            if (firstCall) {
+                auto end = chrono::high_resolution_clock::now();
+
+                auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+
+                cout << "Quick Sort Execution Time: "
+                    << duration.count() << " microseconds" << endl;
             }
         }
         int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
@@ -165,18 +184,23 @@ class ParcelManagement{
 
 
         // searching method
-        int sequentialSearchParcels(int key, Parcel parcels[], int n, int &comp){
+        int sequentialSearchParcels(int key, int &comp) {
             comp = 0;
-            int p;
             int index = -1;
 
-            for( p=0; p < n; p++){
+            auto start = chrono::high_resolution_clock::now();
+            for (int p = 0; p < parcelsCount; p++) {
                 comp++;
-                if(key == parcels[p].getParcelID()){
+
+                if (key == parcels[p].getParcelID()) {
                     index = p;
                     break;
                 }
             }
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Sequential Search Execution Time: " << duration.count() << " microseconds" << endl;
+
             return index;
         }
 
@@ -203,6 +227,8 @@ class ParcelManagement{
             bool found = false;
             int index = -1;
             int MiIDDLE, LEFT=0, RIGHT=parcelsCount-1;
+
+            auto start = chrono::high_resolution_clock::now();
             while (LEFT <= RIGHT && !found)
             {
                 MiIDDLE = (LEFT + RIGHT) / 2;
@@ -217,6 +243,11 @@ class ParcelManagement{
                 else
                     LEFT = MiIDDLE + 1;
             }
+
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Binary Search Execution Time: "<< duration.count() << " microseconds" << endl;
+
             if (found)
                 return arr[index];
             else
@@ -236,7 +267,7 @@ class ParcelManagement{
             string line;
             getline(inFile,line); // skip the header line
 
-            for( int i = 0; i < n ; i++){
+            for (int i = 0; i < n && parcelsCount < MAX_PARCELS; i++) {
                 if (!getline(inFile, line))
                     break;
 
@@ -412,92 +443,99 @@ class DeliveryStaff:public User{
         string getStaffID() const { return staffID; }
         string getRole() const override { return "Delivery Staff"; }
 
-        void deliveryStaffnMenu(ParcelManagement& pm){
-            int parcelID,choice, statusChoice;
+        void deliveryStaffnMenu(ParcelManagement& pm) {
+            int parcelID, choice, statusChoice;
+            int comp = 0;
             string status;
 
-            do{
+            do {
                 cout << "Delivery Staff menu" << endl;
-                cout << "=== Update Parcel Status === " << endl;
+                cout << "=== Update Parcel Status ===" << endl;
                 cout << "1. Change parcel status" << endl;
-                cout << "2. Log out " << endl;
-                cout << "Enter your choice: " ;
+                cout << "2. Log out" << endl;
+                cout << "Enter your choice: ";
                 cin >> choice;
 
-                switch(choice)
-                {
-                    case(1):{
-                        cout << "Enter parcelID: " ;
+                switch (choice) {
+                    case 1: {
+                        cout << "Enter Parcel ID: ";
                         cin >> parcelID;
 
-                        do{ 
-                            cout << "Choose status: " << endl;
-                            cout << " 1. Pending " << endl;
-                            cout << " 2. Picked Up " << endl;
-                            cout << " 3. In Transit " << endl;
-                            cout << " 4. Out for Delivery " << endl;
-                            cout << " 5. Delivered " << endl;
-                            cout << " 6. Cancle to change status " << endl;
+                        // Step 1: Search for the parcel
+                        int index = pm.sequentialSearchParcels(parcelID, comp);
+
+                        if (index == -1) {
+                            cout << "Parcel not found!" << endl;
+                            break;
+                        }
+
+                        // Step 2: Display current status
+                        cout << "Current parcel status: "
+                            << pm.getParcelStatus(parcelID) << endl;
+
+                        // Step 3: Select new status
+                        cout << "\nChoose new status:" << endl;
+                        cout << "1. Pending" << endl;
+                        cout << "2. Picked Up" << endl;
+                        cout << "3. In Transit" << endl;
+                        cout << "4. Out for Delivery" << endl;
+                        cout << "5. Delivered" << endl;
+                        cout << "6. Cancel" << endl;
+
+                        do {
                             cout << "Enter your choice: ";
                             cin >> statusChoice;
-                            cout << endl;
 
-                            switch (choice)
-                            {
-                            case 1:
-                                status = "Pending";
-                                break;
-
-                            case 2:
-                                status = "Picked Up";
-                                break;
-
-                            case 3:
-                                status = "In Transit";
-                                break;
-                            
-                            case 4:
-                                status = "Out For Delivery";
-                                break;
-                            
-                            case 5:
-                                status = "Delivered";
-                                break;
-
-                            case 6:
-                                break;
-
-                            default:
-                                cout << "Invalid choice, please enter number between 1 and 5." << endl;
-                                break;
+                            switch (statusChoice) {
+                                case 1:
+                                    status = "Pending";
+                                    break;
+                                case 2:
+                                    status = "Picked Up";
+                                    break;
+                                case 3:
+                                    status = "In Transit";
+                                    break;
+                                case 4:
+                                    status = "Out For Delivery";
+                                    break;
+                                case 5:
+                                    status = "Delivered";
+                                    break;
+                                case 6:
+                                    cout << "Status update cancelled." << endl;
+                                    break;
+                                default:
+                                    cout << "Invalid choice. Please enter 1-6." << endl;
                             }
-                        }while(choice !=6);
-                        
-                        updateParcelStatus(pm, parcelID, status);
+                        } while (statusChoice < 1 || statusChoice > 6);
 
-                        cout << "Parcel status is changed." << endl;
-                        
-                        cout << endl;
+                        // Step 4: Update parcel status
+                        if (statusChoice >= 1 && statusChoice <= 5) {
+                            pm.updateParcelStatus(index, status);
+
+                            cout << "Parcel status changed successfully!" << endl;
+                            cout << "New Status: " << status << endl;
+                        }
+
                         break;
                     }
 
-                    case(2):{
+                    case 2:
                         cout << "Logging out..." << endl;
                         break;
-                    }
-                        
-                    default:{
+
+                    default:
                         cout << "Invalid choice. Please try again." << endl;
-                        cout << endl;
-                        break;
-                    }
                 }
 
-            }while(choice !=2);
+                cout << endl;
+
+            } while (choice != 2);
         }
 
-        void updateParcelStatus(ParcelManagement& pm, int parcelID, const string& status){
-            pm.updateParcelStatus(parcelID, status);
+        void updateParcelStatus(ParcelManagement& pm, int index, const string& status){
+            pm.updateParcelStatus(index, status);
         }
 };
 
@@ -522,12 +560,26 @@ class Customer:public User{
 
                 switch (choice)
                 {
-                case 1:
+                case 1:{
+                    int parcelID;
+                    int comp, swap;
+                    int searchComp;
+                    string status;
+
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-                    checkParcelStatus(pm, parcelID);
-                    break;
 
+                    status = pm.checkParcelStatus(parcelID, comp, swap, searchComp);
+
+                    cout << "\nParcel Status: " << status << endl;
+                    cout << "\n=== Algorithm Analysis ===" << endl;
+                    cout << "Quick Sort Comparisons: " << comp << endl;
+                    cout << "Quick Sort Swaps: " << swap << endl;
+                    cout << "Sequential Search Comparisons: " << searchComp << endl;
+                    cout << endl;
+
+                    break;
+                }
                 case 2:
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
@@ -558,8 +610,9 @@ int main(){
 
     ParcelManagement pm;
     Admin admin("admin01","12345");
+    DeliveryStaff deliveryStaff("deliverystaff01","12345");
     Customer customer("customer01","12345");
-    pm.loadFromFile("parcelsRecord.txt", 1000);
+    pm.loadFromFile("parcelsRecord.txt", MAX_PARCELS);
 
     int choice;
     do{
@@ -580,7 +633,7 @@ int main(){
             break;
         
         case 2:
-
+            deliveryStaff.deliveryStaffnMenu(pm);
             break;
 
         case 3:
