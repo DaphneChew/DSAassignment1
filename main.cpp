@@ -2,9 +2,10 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <chrono>
 
 using namespace std;
-const int MAX_PARCELS = 10;
+const int MAX_PARCELS = 100;
 
 class Parcel{
     private:
@@ -49,7 +50,6 @@ class ParcelManagement{
             swap = 0;
             searchComp = 0;
             int index;
-
             quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
             index = sequentialSearchParcels(parcelID, searchComp);
             if (index == -1) {
@@ -82,7 +82,7 @@ class ParcelManagement{
          
         void viewAllParcels() const {
             for (int i = 0; i < parcelsCount; ++i) {
-                cout << i << ". " << parcels[i].getParcelDetails() << endl;
+                cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
             }
         }
 
@@ -93,6 +93,7 @@ class ParcelManagement{
             Parcel temp;
             bool sorted = false;
             
+            auto start = chrono::high_resolution_clock::now();
             if(order == 1){
                 for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
                     sorted = true;
@@ -123,16 +124,29 @@ class ParcelManagement{
                     }
                 }
             }
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Bubble Sort Execution Time: " << duration.count() << " microseconds" << endl;
 
         }
 
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
+            bool firstCall = (first == 0 && last == parcelsCount - 1);
+            auto start = chrono::high_resolution_clock::now();
             if (first < last)
              {
                 cut = partition(arr, first, last, comp, swap);
                 quickSortParcels(arr, first, cut, comp, swap);
                 quickSortParcels(arr, cut + 1, last, comp, swap);
+            }
+            if (firstCall) {
+                auto end = chrono::high_resolution_clock::now();
+
+                auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+
+                cout << "Quick Sort Execution Time: "
+                    << duration.count() << " microseconds" << endl;
             }
         }
         int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
@@ -174,6 +188,7 @@ class ParcelManagement{
             comp = 0;
             int index = -1;
 
+            auto start = chrono::high_resolution_clock::now();
             for (int p = 0; p < parcelsCount; p++) {
                 comp++;
 
@@ -182,6 +197,9 @@ class ParcelManagement{
                     break;
                 }
             }
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Sequential Search Execution Time: " << duration.count() << " microseconds" << endl;
 
             return index;
         }
@@ -209,6 +227,8 @@ class ParcelManagement{
             bool found = false;
             int index = -1;
             int MiIDDLE, LEFT=0, RIGHT=parcelsCount-1;
+
+            auto start = chrono::high_resolution_clock::now();
             while (LEFT <= RIGHT && !found)
             {
                 MiIDDLE = (LEFT + RIGHT) / 2;
@@ -223,6 +243,11 @@ class ParcelManagement{
                 else
                     LEFT = MiIDDLE + 1;
             }
+
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Binary Search Execution Time: "<< duration.count() << " microseconds" << endl;
+
             if (found)
                 return arr[index];
             else
@@ -242,7 +267,7 @@ class ParcelManagement{
             string line;
             getline(inFile,line); // skip the header line
 
-            for( int i = 0; i < n && parcelsCount ; i++){
+            for (int i = 0; i < n && parcelsCount < MAX_PARCELS; i++) {
                 if (!getline(inFile, line))
                     break;
 
@@ -587,7 +612,7 @@ int main(){
     Admin admin("admin01","12345");
     DeliveryStaff deliveryStaff("deliverystaff01","12345");
     Customer customer("customer01","12345");
-    pm.loadFromFile("parcelsRecord.txt", 1000);
+    pm.loadFromFile("parcelsRecord.txt", MAX_PARCELS);
 
     int choice;
     do{
