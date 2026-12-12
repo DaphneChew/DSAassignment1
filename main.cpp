@@ -109,6 +109,24 @@ class ParcelManagement{
             }
         }
 
+        void getParcelDetailsByIndex(int targetID) {
+
+            int index, searchComp =0;
+            index  = sequentialSearchParcels(targetID, searchComp);
+
+            cout << "\n=== Algorithm Analysis ===" << endl;
+            cout << "Sequential Search Comparisons: " << searchComp << endl;
+
+            cout << endl;
+
+            if (index >= 0 && index < parcelsCount) {
+                cout << "Parcel details: "<< endl;
+                cout<< parcels[index].getParcelDetails() << endl;
+            }else {
+                cout << "Parcel not found" << endl;
+            }
+        }
+
         // Sorting Method
         void bubbleSortParcels(int &comp, int &swap, int order) {
             comp = 0;
@@ -438,6 +456,20 @@ class Admin:public User{
 
             cout << "---Parcel List: ---"<< endl;
             pm.viewAllParcels(sortOrder);
+
+            cout << endl;
+
+            char searchChoice;
+            cout << "\nDo you want to search for a specific Parcel ID? (y/n): ";
+            cin >> searchChoice;
+
+            if (searchChoice == 'y' || searchChoice == 'Y') {
+                int targetID;
+                cout << "Enter Parcel ID to search: ";
+                cin >> targetID;
+                pm.getParcelDetailsByIndex(targetID);
+                
+            }
 
             cout << endl;
 
