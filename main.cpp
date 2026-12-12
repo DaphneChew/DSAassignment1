@@ -109,7 +109,7 @@ class ParcelManagement{
             }
         }
 
-        string getParcelDetailsByIndex(int targetID) {
+        void getParcelDetailsByIndex(int targetID) {
 
             int index, searchComp =0;
             index  = sequentialSearchParcels(targetID, searchComp);
@@ -122,8 +122,9 @@ class ParcelManagement{
             if (index >= 0 && index < parcelsCount) {
                 cout << "Parcel details: "<< endl;
                 cout<< parcels[index].getParcelDetails() << endl;
+            }else {
+                cout << "Parcel not found" << endl;
             }
-            return "Parcel not found";
         }
 
         // Sorting Method
@@ -463,7 +464,7 @@ class Admin:public User{
             cin >> searchChoice;
 
             if (searchChoice == 'y' || searchChoice == 'Y') {
-                int targetID, searchComp = 0;
+                int targetID;
                 cout << "Enter Parcel ID to search: ";
                 cin >> targetID;
                 pm.getParcelDetailsByIndex(targetID);
