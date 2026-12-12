@@ -69,7 +69,7 @@ class ParcelManagement{
             cout << "\n=== Algorithm Analysis ===" << endl;
             cout << "Quick Sort Comparisons: " << sortComp << endl;
             cout << "Quick Sort Swaps: " << sortSwap << endl;
-            cout << "Sequential Search Comparisons: " << searchComp << endl;
+            cout << "Sorted Sequential Search Comparisons: " << searchComp << endl;
             
             if (index == -1) {
                 return "Parcel not found!";
@@ -615,7 +615,7 @@ int main(){
     int choice;
     do{
         cout << "Parcel Delivery Tracking System" << endl;
-        cout << "Please selec your role:" << endl;
+        cout << "Please select your role:" << endl;
         cout << " 1. Customer " << endl;
         cout << " 2. Delivery Staff " << endl;
         cout << " 3. Admin " << endl;
