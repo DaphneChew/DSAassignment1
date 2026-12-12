@@ -5,7 +5,7 @@
 #include <chrono>
 
 using namespace std;
-const int MAX_PARCELS = 1500;
+const int MAX_PARCELS = 100;
 
 class Parcel{
     private:
