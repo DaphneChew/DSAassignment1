@@ -56,14 +56,21 @@ class ParcelManagement{
             return false;
         }
 
-        // new function
-        string checkParcelStatus(int parcelID, int &comp, int &swap, int &searchComp) { 
-            comp = 0;
-            swap = 0;
-            searchComp = 0;
+        string getParcelStatus(int parcelID) {
+            int sortComp = 0, sortSwap = 0, searchComp = 0;
             int index;
-            quickSortParcels(parcels, 0, parcelsCount - 1, comp, swap);
-            index = sequentialSearchParcels(parcelID, searchComp);
+            if (parcelsCount == 0) {
+                return "Parcel not found!";
+            }
+
+            quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
+            index = sortedSeqSearch(parcelID, parcels, parcelsCount, searchComp);
+
+            cout << "\n=== Algorithm Analysis ===" << endl;
+            cout << "Quick Sort Comparisons: " << sortComp << endl;
+            cout << "Quick Sort Swaps: " << sortSwap << endl;
+            cout << "Sequential Search Comparisons: " << searchComp << endl;
+            
             if (index == -1) {
                 return "Parcel not found!";
             }
@@ -71,14 +78,6 @@ class ParcelManagement{
             return parcels[index].getParcelStatus();
         }
 
-        string getParcelStatus(int parcelID) const {
-            for (int i = 0; i < parcelsCount; ++i) {
-                if (parcels[i].getParcelID() == parcelID) {
-                    return parcels[i].getParcelStatus();
-                }
-            }
-            return "Parcel not found";
-        }
         string getParcelDetails(int parcelID) {
             int comp = 0, swap = 0;
             bubbleSortParcels(comp, swap, 1); 
@@ -92,7 +91,15 @@ class ParcelManagement{
             }
         }
          
-        void viewAllParcels() const {
+        void viewAllParcels(int sortOrder) {
+            int comp = 0, swap = 0 ;
+            bubbleSortParcels(comp, swap, sortOrder);
+
+            cout << endl;
+            cout << "\n=== Algorithm Analysis ===" << endl;
+            cout << "Bubble Sort Comparisons: " << comp << endl;
+            cout << "Bubble Sort Swaps: " << swap << endl;
+
             for (int i = 0; i < parcelsCount; ++i) {
                 cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
             }
@@ -221,6 +228,8 @@ class ParcelManagement{
         int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
             comp = 0;
             int index = -1;
+
+            auto start = chrono::high_resolution_clock::now();
             for( int p = 0; p < n ; p++){
                 comp++;
                 if(key < parcels[p].getParcelID()){
@@ -232,6 +241,10 @@ class ParcelManagement{
                     break;
                 }
             }
+
+            auto end = chrono::high_resolution_clock::now();
+            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+            cout << "Sorted Sequential Search Execution Time: " << duration.count() << " microseconds" << endl;
             return index;
         }
 
@@ -399,38 +412,17 @@ class Admin:public User{
 
         void viewAllParcels(ParcelManagement& pm){
 
-            int sortOption, sortOrder;
-            int comp = 0, swap = 0 ;
-
-/* 
-            cout << "View All Parcel" << endl;
-            cout << " Sort parcel by: " << endl;
-            cout << " 1. Parcel ID " << endl;
-            cout << " 2. Sender Name " << endl;
-            cout << " 3. Receiver Name " << endl;
-            cout << " 4. Status " << endl;
-            cout << " 0. Back to previous menu" << endl;
-            cout << "Please select your option (0-4): ";
-            cin >> sortOption;
-            cout << endl;
-
-            while(sortOption < 0 || sortOption > 4){
-                cout << "Invalid option, please select between 0 and 4." << endl;
-                cout << "Please select your option (0-4): ";
-                cin >> sortOption;
-            }
-
-            if(sortOption==0){ return; }
- */           
+            int sortOrder;
+ 
             cout << "Select sorting order: " << endl;
             cout << " 1. Ascending  (A-Z / Smallest to Largest) " << endl;
             cout << " 2. Descending (Z-A / Largest to Smallest) " << endl;
             cout << " 3. Back to previous menu" << endl;
-            cout << "Enter your option (0-2): ";
+            cout << "Enter your option (1-3): ";
             cin >> sortOrder;
             cout << endl;
 
-            while(sortOrder < 0 || sortOrder > 3){
+            while(sortOrder < 1 || sortOrder > 3){
                 cout << "Invalid option, select between 0 and 2." << endl;
                 cout << "Enter your option (0-3): ";
                 cin >> sortOrder;
@@ -438,10 +430,8 @@ class Admin:public User{
 
             if(sortOrder==3){ return; }
 
-            pm.bubbleSortParcels(comp, swap, sortOrder);
-
             cout << "---Parcel List: ---";
-            pm.viewAllParcels();
+            pm.viewAllParcels(sortOrder);
 
             cout << endl;
 
@@ -575,21 +565,12 @@ class Customer:public User{
                 switch (choice)
                 {
                 case 1:{
-                    int parcelID;
-                    int comp=0, swap=0,searchComp=0;
                     string status;
 
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
 
-                    status = pm.checkParcelStatus(parcelID, comp, swap, searchComp);
-
-                    cout << "\nParcel Status: " << status << endl;
-                    cout << "\n=== Algorithm Analysis ===" << endl;
-                    cout << "Quick Sort Comparisons: " << comp << endl;
-                    cout << "Quick Sort Swaps: " << swap << endl;
-                    cout << "Sequential Search Comparisons: " << searchComp << endl;
-                    cout << endl;
+                    checkParcelStatus(pm, parcelID);
 
                     break;
                 }
@@ -612,7 +593,9 @@ class Customer:public User{
         }
 
         void checkParcelStatus(ParcelManagement& pm, int parcelID){
+
             cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl;
+            cout << endl;
         }
         void viewParcelDetails(ParcelManagement& pm, int parcelID){
             cout << "Parcel Details: " << pm.getParcelDetails(parcelID) << endl;
