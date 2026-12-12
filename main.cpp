@@ -79,10 +79,14 @@ class ParcelManagement{
         }
 
         string getParcelDetails(int parcelID) {
-            int comp = 0, swap = 0;
-            bubbleSortParcels(comp, swap, 1); 
+            int sortComp = 0, sortSwap = 0, searchComp = 0;
+            bubbleSortParcels(sortComp, sortSwap, 1); 
 
-            Parcel found= binarySearchParcel(parcelID, parcels, comp);
+            Parcel found= binarySearchParcel(parcelID, parcels, searchComp);
+            cout << "\n=== Algorithm Analysis ===" << endl;
+            cout << "Bubble Sort Comparisons: " << sortComp << endl;
+            cout << "Bubble Sort Swaps: " << sortSwap << endl;
+            cout << "Binary Search Comparisons: " << searchComp << endl;
             if (found.getParcelID() != 0) {
                 return found.getParcelDetails();
             }
@@ -425,14 +429,14 @@ class Admin:public User{
             cout << endl;
 
             while(sortOrder < 1 || sortOrder > 3){
-                cout << "Invalid option, select between 0 and 2." << endl;
-                cout << "Enter your option (0-3): ";
+                cout << "Invalid option, select between 1 and 3." << endl;
+                cout << "Enter your option (1-3): ";
                 cin >> sortOrder;
             }
 
             if(sortOrder==3){ return; }
 
-            cout << "---Parcel List: ---";
+            cout << "---Parcel List: ---"<< endl;
             pm.viewAllParcels(sortOrder);
 
             cout << endl;
@@ -449,81 +453,75 @@ class DeliveryStaff:public User{
         string getStaffID() const { return staffID; }
         string getRole() const override { return "Delivery Staff"; }
 
-        void deliveryStaffnMenu(ParcelManagement& pm) {
-            int parcelID, choice, statusChoice;
-            int comp = 0;
+        void updateParcelStatus(ParcelManagement &pm){
+            int parcelID,statusChoice;
             string status;
+            cout << "Enter Parcel ID: ";
+            cin >> parcelID;
+
+            cout << "\nChoose new status:" << endl;
+            cout << "1. Pending" << endl;
+            cout << "2. Picked Up" << endl;
+            cout << "3. In Transit" << endl;
+            cout << "4. Out for Delivery" << endl;
+            cout << "5. Delivered" << endl;
+            cout << "6. Cancel" << endl;
+                        
+            do {
+                cout << "Enter your choice: ";
+                cin >> statusChoice;
+                switch (statusChoice) {
+                    case 1:
+                        status = "Pending";
+                        break;
+                    case 2:
+                        status = "Picked Up";
+                        break;
+                    case 3:
+                        status = "In Transit";
+                        break;
+                    case 4:
+                        status = "Out for Delivery";
+                        break;
+                    case 5:
+                        status = "Delivered";
+                        break;
+                    case 6:
+                        cout << "Status update cancelled." << endl;
+                        break;
+                    default:
+                        cout << "Invalid choice. Please enter 1-6." << endl;
+                }
+            }
+            while (statusChoice < 1 || statusChoice > 6);
+            if (statusChoice >= 1 && statusChoice <= 5) {
+                int sortComp = 0, sortSwap = 0, searchComp = 0;
+                if (!pm.updateParcelStatus(parcelID, status, sortComp, sortSwap, searchComp)) {
+                    cout << "Parcel ID not found. Status update failed." << endl;
+                } else {
+                    cout << "\n=== Algorithm Analysis ===" << endl;
+                    cout << "Quick Sort Comparisons: " << sortComp << endl;
+                    cout << "Quick Sort Swaps: " << sortSwap << endl;
+                    cout << "Binary Search Comparisons: " << searchComp << endl;
+                    cout << "Parcel status changed successfully!" << endl;
+                    cout << "New Status: " << status << endl;
+                }
+            }
+        }
+
+        void deliveryStaffnMenu(ParcelManagement& pm) {
+            int choice;
 
             do {
                 cout << "Delivery Staff menu" << endl;
-                cout << "=== Update Parcel Status ===" << endl;
-                cout << "1. Change parcel status" << endl;
+                cout << "1. Update parcel status" << endl;
                 cout << "2. Log out" << endl;
                 cout << "Enter your choice: ";
                 cin >> choice;
 
                 switch (choice) {
                     case 1: {
-                        cout << "Enter Parcel ID: ";
-                        cin >> parcelID;
-
-                        // Step 1: Search for the parcel
-                        int index = pm.sequentialSearchParcels(parcelID, comp);
-
-                        if (index == -1) {
-                            cout << "Parcel not found!" << endl;
-                            break;
-                        }
-
-                        // Step 2: Display current status
-                        cout << "Current parcel status: "
-                            << pm.getParcelStatus(parcelID) << endl;
-
-                        // Step 3: Select new status
-                        cout << "\nChoose new status:" << endl;
-                        cout << "1. Pending" << endl;
-                        cout << "2. Picked Up" << endl;
-                        cout << "3. In Transit" << endl;
-                        cout << "4. Out for Delivery" << endl;
-                        cout << "5. Delivered" << endl;
-                        cout << "6. Cancel" << endl;
-
-                        do {
-                            cout << "Enter your choice: ";
-                            cin >> statusChoice;
-
-                            switch (statusChoice) {
-                                case 1:
-                                    status = "Pending";
-                                    break;
-                                case 2:
-                                    status = "Picked Up";
-                                    break;
-                                case 3:
-                                    status = "In Transit";
-                                    break;
-                                case 4:
-                                    status = "Out For Delivery";
-                                    break;
-                                case 5:
-                                    status = "Delivered";
-                                    break;
-                                case 6:
-                                    cout << "Status update cancelled." << endl;
-                                    break;
-                                default:
-                                    cout << "Invalid choice. Please enter 1-6." << endl;
-                            }
-                        } while (statusChoice < 1 || statusChoice > 6);
-
-                        // Step 4: Update parcel status
-                        if (statusChoice >= 1 && statusChoice <= 5) {
-                            pm.updateParcelStatus(index, status);
-
-                            cout << "Parcel status changed successfully!" << endl;
-                            cout << "New Status: " << status << endl;
-                        }
-
+                        updateParcelStatus(pm);
                         break;
                     }
 
@@ -540,10 +538,8 @@ class DeliveryStaff:public User{
             } while (choice != 2);
         }
 
-        void updateParcelStatus(ParcelManagement& pm, int index, const string& status){
-            pm.updateParcelStatus(index, status);
-        }
-};
+        };
+
 
 class Customer:public User{
     private:
@@ -567,13 +563,10 @@ class Customer:public User{
                 switch (choice)
                 {
                 case 1:{
-                    string status;
 
                     cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-
                     checkParcelStatus(pm, parcelID);
-
                     break;
                 }
                 case 2:
@@ -595,12 +588,13 @@ class Customer:public User{
         }
 
         void checkParcelStatus(ParcelManagement& pm, int parcelID){
-
-            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl;
+            string status = pm.getParcelStatus(parcelID);
+            cout << "Parcel Status: " << status << endl;
             cout << endl;
         }
         void viewParcelDetails(ParcelManagement& pm, int parcelID){
-            cout << "Parcel Details: " << pm.getParcelDetails(parcelID) << endl;
+            string details = pm.getParcelDetails(parcelID);
+            cout << "Parcel Details: " << details << endl;
         }
 };
 
