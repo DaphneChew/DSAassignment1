@@ -297,6 +297,8 @@ class ParcelManagement{
             for (int i = 0; i < n && parcelsCount < MAX_PARCELS; i++) {
                 if (!getline(inFile, line))
                     break;
+                if (line.empty())
+                    continue;
 
                 stringstream ss(line);
                 string id,  sender, receiver,status;
