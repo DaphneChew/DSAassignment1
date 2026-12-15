@@ -60,6 +60,47 @@ class ParcelManagement{
             return false;
         }
 
+        void displayForward(){
+            ParcelNode* currNode = head;
+            int num =1;
+
+            if(currNode == NULL){ 
+                cout << " No parcel record." << endl;
+                return;
+            }
+
+            bubbleSortParcels();
+
+            while(currNode){
+                cout << num << ". " << currNode->data.getParcelDetails() << endl;
+                currNode = currNode->next;
+                num++;
+            }
+            cout << "Total parcel in list: " << parcelsCount << endl;
+        }
+
+        void displayBackward(){
+            ParcelNode* currNode = tail;
+            int num =1;
+
+            if(currNode == NULL){ 
+                cout << " No parcel record." << endl;
+                return;
+            }
+
+            bubbleSortParcels();
+
+            while(currNode){
+                cout << num << ". " << currNode->data.getParcelDetails() << endl;
+                currNode = currNode->prev;
+                num++;
+            }
+            cout << "Total parcel in list: " << parcelsCount << endl;
+        }
+
+
+        // Previous Assignment 1 funciton
+
         void addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
             if (parcelsCount < MAX_PARCELS) {
                 Parcel p(parcelID, senderName, receiverName, status);
@@ -156,47 +197,32 @@ class ParcelManagement{
         }
 
         // Sorting Method
-        void bubbleSortParcels(int &comp, int &swap, int order) {
-            comp = 0;
-            swap = 0;
+        // Updated buubleSort for linked list
+        void bubbleSortParcels() {
+
+            if (head == NULL || head->next == NULL) { // Empty or only 1 node
+                return; 
+            }
+            
             Parcel temp;
             bool sorted = false;
+            ParcelNode* currNode;
+            ParcelNode* lastPtr = NULL;
             
-            auto start = chrono::high_resolution_clock::now();
-            if(order == 1){
-                for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
-                    sorted = true;
-                    for (int x=0; x <(parcelsCount-pass); ++x){
-                        comp++; // Count each ID comparison
-                        if (parcels[x].getParcelID() > parcels[x + 1].getParcelID()){
-                            temp = parcels[x];
-                            parcels[x]= parcels[x+1];
-                            parcels[x+1] = temp;
-                            swap++; // Count each completed swap
-                            sorted = false;
-                        }
+            while(!sorted){
+                sorted = true;
+                ParcelNode* currNode = head;
+                while(currNode->next != lastPtr){
+                    if (currNode->data.getParcelID() > currNode->next->data.getParcelID()) {
+                        temp = currNode->data;
+                        currNode->data = currNode->next->data;
+                        currNode->next->data = temp;
+                        sorted = false;
                     }
+                    currNode = currNode->next;
                 }
+                lastPtr = currNode;
             }
-            else if(order == 2){
-            for( int pass =1; (pass<parcelsCount)&&!sorted; ++pass){
-                    sorted = true;
-                    for (int x=0; x < parcelsCount-pass; ++x){
-                        comp++; // Count each ID comparison
-                        if (parcels[x].getParcelID() < parcels[x + 1].getParcelID()){
-                            temp = parcels[x];
-                            parcels[x]= parcels[x+1];
-                            parcels[x+1] = temp;
-                            swap++; // Count each completed swap
-                            sorted = false;
-                        }
-                    }
-                }
-            }
-            auto end = chrono::high_resolution_clock::now();
-            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
-            cout << "Bubble Sort Execution Time: " << duration.count() << " microseconds" << endl;
-
         }
 
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
@@ -449,7 +475,7 @@ class Admin:public User{
 
 
                case 2:{
-                   deleteParcels(pm);
+                   deleteParcelsMenu(pm);
                    break;
                }
 
@@ -484,16 +510,17 @@ class Admin:public User{
        }
 
 
-        void deleteParcels(ParcelManagement& pm){
+        void deleteParcelsMenu(ParcelManagement& pm){
            int parcelID;
 
 
            cout << "---Delete Parcel---" << endl;
            cout << endl;
-           count <<" *** Back to Admin menu, press R. *** " << endl;
+           cout <<" *** Back to previous menu, press 1. *** " << endl;
            cout << " Enter Parcel ID to delete";
            cin >> parcelID;
 
+           if( parcelID == 1 ){ return; }
 
            cin.ignore();
            if( pm.deleteParcel(parcelID)) {
@@ -511,7 +538,7 @@ class Admin:public User{
 
             int sortOrder;
  
-            cout << "Select sorting order: " << endl;
+            cout << "Select display order: " << endl;
             cout << " 1. Ascending  (A-Z / Smallest to Largest) " << endl;
             cout << " 2. Descending (Z-A / Largest to Smallest) " << endl;
             cout << " 3. Back to previous menu" << endl;
@@ -528,7 +555,11 @@ class Admin:public User{
             if(sortOrder==3){ return; }
 
             cout << "---Parcel List: ---"<< endl;
-            pm.viewAllParcels(sortOrder);
+            if(sortOrder==1){
+                pm.displayForward();
+            }else{
+                pm.displayBackward();
+            }
 
             cout << endl;
 
@@ -540,7 +571,7 @@ class Admin:public User{
                 int targetID;
                 cout << "Enter Parcel ID to search: ";
                 cin >> targetID;
-                pm.getParcelDetailsByIndex(targetID);
+                pm.searchParcel(targetID);
                 
             }
 
