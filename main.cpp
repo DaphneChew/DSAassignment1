@@ -354,18 +354,17 @@ class ParcelManagement{
             ifstream inFile(filename);
 
             if(!inFile){
-                cout << "Fail to open " << filename << endl;
+                cout << "Fail to open " << filename <<". Starting with an empty list." << endl;
                 return;
             }
 
             string line;
             getline(inFile,line); // skip the header line
 
-            for (int i = 0; i < n && parcelsCount < MAX_PARCELS; i++) {
-                if (!getline(inFile, line))
-                    break;
-                if (line.empty())
+            while(getline(inFile,line)){
+                if(line.empty()){
                     continue;
+                }
 
                 stringstream ss(line);
                 string id,  sender, receiver,status;
@@ -374,19 +373,53 @@ class ParcelManagement{
                 getline(ss, sender, ',');
                 getline(ss, receiver, ',');
                 getline(ss, status, ',');   
-                
-                Parcel p(stoi(id), sender, receiver, status);
 
-                parcels[parcelsCount] = p;
-                parcelsCount++;
-                loadedCount++;
-
+                if(!id.empty()){
+                    int parcelID = stoi(id);
+        
+                    if(searchParcel(parcelID) == NULL){
+                        Parcel p(parcelID, sender, receiver, status);
+                        ParcelNode* newNode = new ParcelNode(p);
+                        if (isEmpty()){ // Is the list have no node
+                            head = newNode;
+                            tail = newNode;
+                        }else{
+                            tail->next = newNode;
+                            newNode->prev = tail;
+                            tail = newNode;
+                        }
+                        parcelsCount++;
+                        loadedCount++;
+                    }
+                }
             }
             inFile.close();
 
             cout << loadedCount << " parcel records loaded successfully." << endl;
-
         }  
+
+        void saveToFile(string filename){
+            ofstream outFile(filename);
+
+            if(!outFile){
+                cout << "Error: could not save records to " << filename << ". Please try again." << endl;
+                return;
+            }
+
+            outFile <<" # parcelID,senderName,receiverName,status" << endl;
+
+            ParcelNode* currNode = head;
+            while ( currNode != NULL){
+                outFile << currNode->data.getParcelID() << ", " 
+                        << currNode->data.getSenderName() << ", "
+                        << currNode->data.getReceiverName() << ", "
+                        << currNode->data.getParcelStatus() << ", " 
+                        << endl;
+                currNode = currNode->next;
+            }
+            outFile.close();
+        }
+            
 };
 
 class User{
