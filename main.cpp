@@ -40,7 +40,7 @@ class ParcelManagement{
             ParcelNode* prevNode = NULL;
             ParcelNode* currNode = head;
             int currIndex = 1;
-            while (currNode && (currNode->data != searchParcel(parcelID))){
+            while ((currNode != NULL) && (currNode->data.getParcelID() != parcelID)){
                 prevNode = currNode;
                 currNode = currNode-> next;
                 currIndex++;
@@ -53,13 +53,13 @@ class ParcelManagement{
                     tail = NULL;
                 }else if( currNode == head){ // Delete first node
                     head = currNode->next;
-                    head-> = NULL;
+                    head->prev = NULL;
                 }else if( currNode == tail) { // Delete last node
-                    tail = tail-> previous;
+                    tail = tail-> prev;
                     tail->next = NULL;
                 }else{                        // delete middle node
                     currNode->prev->next = currNode->next;
-                    currNode->next->prec = currNode->prev;
+                    currNode->next->prev = currNode->prev;
                 }
                 delete currNode; //
                 parcelsCount--;
