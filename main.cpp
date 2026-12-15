@@ -490,7 +490,7 @@ class Admin:public User{
 
            cout << "---Delete Parcel---" << endl;
            cout << endl;
-           count <<" Return back, press R " << endl;
+           count <<" *** Back to Admin menu, press R. *** " << endl;
            cout << " Enter Parcel ID to delete";
            cin >> parcelID;
 
