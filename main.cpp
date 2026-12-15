@@ -126,25 +126,16 @@ class ParcelManagement{
         }
 
         string getParcelStatus(int parcelID) {
-            int sortComp = 0, sortSwap = 0, searchComp = 0;
-            int index;
-            if (parcelsCount == 0) {
-                return "Parcel not found!";
+            if(isEmpty()){
+                return "No parcel records." ;
             }
 
-            quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
-            index = sortedSeqSearch(parcelID, parcels, parcelsCount, searchComp);
-
-            cout << "\n=== Algorithm Analysis ===" << endl;
-            cout << "Quick Sort Comparisons: " << sortComp << endl;
-            cout << "Quick Sort Swaps: " << sortSwap << endl;
-            cout << "Sorted Sequential Search Comparisons: " << searchComp << endl;
-            
-            if (index == -1) {
-                return "Parcel not found!";
+            ParcelNode* found = searchParcel(parcelID);
+            if( found != NULL){
+                return found->data.getParcelStatus();
+            }else{
+                return "Parcel not found.";
             }
-
-            return parcels[index].getParcelStatus();
         }
 
         string getParcelDetails(int parcelID) {
@@ -699,10 +690,7 @@ class Customer:public User{
                 switch (choice)
                 {
                 case 1:{
-
-                    cout << "Enter Parcel ID: ";
-                    cin >> parcelID;
-                    checkParcelStatus(pm, parcelID);
+                    checkParcelStatus(pm);
                     break;
                 }
                 case 2:
@@ -723,11 +711,14 @@ class Customer:public User{
             }while(choice !=3);
         }
 
-        void checkParcelStatus(ParcelManagement& pm, int parcelID){
-            string status = pm.getParcelStatus(parcelID);
-            cout << "Parcel Status: " << status << endl;
+        void checkParcelStatus(ParcelManagement& pm){
+            int parcelID;
+            cout << "Enter Parcel ID: ";
+                    cin >> parcelID;
+            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl; 
             cout << endl;
         }
+
         void viewParcelDetails(ParcelManagement& pm, int parcelID){
             string details = pm.getParcelDetails(parcelID);
             cout << "Parcel Details: " << details << endl;
