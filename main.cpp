@@ -35,19 +35,11 @@ class ParcelManagement{
 
         // New function for assignment 2
         bool deleteParcel(int parcelID){
-
-
-            ParcelNode* prevNode = NULL;
             ParcelNode* currNode = head;
-            int currIndex = 1;
             while ((currNode != NULL) && (currNode->data.getParcelID() != parcelID)){
-                prevNode = currNode;
                 currNode = currNode-> next;
-                currIndex++;
             }
             if(currNode){ // if found the parvcel
-                if(currNode == NULL){
-                    return false;
                 }else if( head == tail && currNode == head){ // Only one node in the list
                     head = NULL;
                     tail = NULL;
