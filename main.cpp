@@ -32,6 +32,42 @@ class ParcelManagement{
         int parcelsCount;
     public:
         ParcelManagement() : parcelsCount(0) {}
+
+        // New function for assignment 2
+        bool deleteParcel(int parcelID){
+
+
+            ParcelNode* prevNode = NULL;
+            ParcelNode* currNode = head;
+            int currIndex = 1;
+            while (currNode && (currNode->data != searchParcel(parcelID))){
+                prevNode = currNode;
+                currNode = currNode-> next;
+                currIndex++;
+            }
+            if(currNode){ // if found the parvcel
+                if(currNode == NULL){
+                    return false;
+                }else if( head == tail && currNode == head){ // Only one node in the list
+                    head = NULL;
+                    tail = NULL;
+                }else if( currNode == head){ // Delete first node
+                    head = currNode->next;
+                    head-> = NULL;
+                }else if( currNode == tail) { // Delete last node
+                    tail = tail-> previous;
+                    tail->next = NULL;
+                }else{                        // delete middle node
+                    currNode->prev->next = currNode->next;
+                    currNode->next->prec = currNode->prev;
+                }
+                delete currNode; //
+                parcelsCount--;
+                return true;
+            }
+            return false;
+        }
+
         void addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
             if (parcelsCount < MAX_PARCELS) {
                 Parcel p(parcelID, senderName, receiverName, status);
@@ -373,66 +409,111 @@ class Admin:public User{
         string getRole() const override { return "Admin"; }
 
         void adminMenu(ParcelManagement& pm){
-            int choice;
-            do{
-                cout << "Admin menu" << endl;
-                cout << " 1. Add new parcel " << endl;
-                cout << " 2. View all parcel " << endl;
-                cout << " 3. Log out " << endl;
-                cout << "Enter your choice (1-3): " ;
-                cin >> choice;
+           int choice;
+           do{
+               cout << "Admin menu" << endl;
+               cout << " 1. Add new parcel " << endl;
+               cout << " 2. Delete parcel " << endl;
+               cout << " 3. View all parcel " << endl;
+               cout << " 4. Log out " << endl;
+               cout << "Enter your choice (1-3): " ;
+               cin >> choice;
 
-                switch (choice)
-                {
-                case 1:{
-                    int parcelID;
-                    string sender, receiver, status;
 
-                    cout << " Enter Parcel ID: ";
-                    cin >> parcelID;
+               switch (choice)
+               {
+               case 1:{
+                   int parcelID;
+                   string sender, receiver, status;
 
-                    cin.ignore();
 
-                    cout << " Enter Sender name: ";
-                    getline(cin, sender);
+                   cout << " Enter Parcel ID: ";
+                   cin >> parcelID;
 
-                    cout << " Enter Receiver name: ";
-                    getline(cin, receiver);
 
-                    cout << " Enter status: ";
-                    getline(cin, status);
+                   cin.ignore();
 
-                    addParcel(pm, parcelID, sender, receiver, status);
 
-                    cout << " Parcel " << parcelID << " added successfully!" << endl;
+                   cout << " Enter Sender name: ";
+                   getline(cin, sender);
 
-                    break;
-                }
 
-                case 2:{
-                    viewAllParcels(pm);
-                    break;
-                }
+                   cout << " Enter Receiver name: ";
+                   getline(cin, receiver);
 
-                case 3:{
-                    cout << "Logging out..." << endl;
-                    break;
-                }
-                
-                default:{
-                    cout << "Invalid choice. Please try again." << endl;
-                    cout << endl;
-                    break;
-                }
 
-                }
-            }while(choice !=3);
+                   cout << " Enter status: ";
+                   getline(cin, status);
+
+
+                   addParcel(pm, parcelID, sender, receiver, status);
+
+
+                   cout << " Parcel " << parcelID << " added successfully!" << endl;
+
+
+                   break;
+               }
+
+
+               case 2:{
+                   deleteParcels(pm);
+                   break;
+               }
+
+
+               case 3:{
+                   viewAllParcels(pm);
+                   break;
+               }
+
+
+               case 4:{
+                   cout << "Logging out..." << endl;
+                   break;
+               }
+              
+               default:{
+                   cout << "Invalid choice. Please try again." << endl;
+                   cout << endl;
+                   break;
+               }
+
+
+               }
+           }while(choice !=3);
+
+
+       }
+
+
+       void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
+           pm.addParcel(parcelID, senderName, receiverName, status);
+       }
+
+
+        void deleteParcels(ParcelManagement& pm){
+           int parcelID;
+
+
+           cout << "---Delete Parcel---" << endl;
+           cout << endl;
+           count <<" Return back, press R " << endl;
+           cout << " Enter Parcel ID to delete";
+           cin >> parcelID;
+
+
+           cin.ignore();
+           if( pm.deleteParcel(parcelID)) {
+               pm.saveToFile(filename);
+               cout << " Parcel " << parcelID << " delete and file update successfully!" << endl;
+           }else{
+               cout << " Parcel " << parcelID << " not found, please try again" << endl;
+           }
+
 
         }
 
-        void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
-            pm.addParcel(parcelID, senderName, receiverName, status);
-        }
 
         void viewAllParcels(ParcelManagement& pm){
 
