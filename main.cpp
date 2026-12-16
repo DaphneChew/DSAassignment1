@@ -59,6 +59,11 @@ class ParcelManagement{
             while ((currNode != NULL) && (currNode->data.getParcelID() != parcelID)){
                 currNode = currNode-> next;
             }
+
+            if (currNode == NULL) { // Check empty list
+                return false;
+            }
+
             if(currNode){ // if found the parvcel
                 }else if( head == tail && currNode == head){ // Only one node in the list
                     head = NULL;
@@ -497,7 +502,7 @@ class Admin:public User{
                cout << " 2. Delete parcel " << endl;
                cout << " 3. View all parcel " << endl;
                cout << " 4. Log out " << endl;
-               cout << "Enter your choice (1-3): " ;
+               cout << "Enter your choice (1-4): " ;
                cin >> choice;
 
 
@@ -562,7 +567,7 @@ class Admin:public User{
 
 
                }
-           }while(choice !=3);
+           }while(choice !=4);
 
 
        }
@@ -587,7 +592,7 @@ class Admin:public User{
 
            cin.ignore();
            if( pm.deleteParcel(parcelID)) {
-               pm.saveToFile(filename);
+               pm.saveToFile("parcelsRecord.txt");
                cout << " Parcel " << parcelID << " delete and file update successfully!" << endl;
            }else{
                cout << " Parcel " << parcelID << " not found, please try again" << endl;
@@ -803,7 +808,7 @@ int main(){
     Admin admin("admin01","12345");
     DeliveryStaff deliveryStaff("deliverystaff01","12345");
     Customer customer("customer01","12345");
-    pm.loadFromFile("parcelsRecord.txt", MAX_PARCELS);
+    pm.loadFromFile("parcelsRecord.txt");
 
     int choice;
     do{
