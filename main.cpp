@@ -5,7 +5,6 @@
 #include <chrono>
 
 using namespace std;
-const int MAX_PARCELS = 100;
 
 class Parcel{
     private:
@@ -26,12 +25,33 @@ class Parcel{
         }
 };
 
+struct ParcelNode {
+    Parcel data;
+    ParcelNode* next;
+    ParcelNode* prev;
+
+    ParcelNode(const Parcel& p) : data(p), next(nullptr), prev(nullptr) {}
+};
+
 class ParcelManagement{
     private:
-        Parcel parcels[MAX_PARCELS];
+        ParcelNode* head = NULL;
+        ParcelNode* tail = NULL;
         int parcelsCount;
     public:
-        ParcelManagement() : parcelsCount(0) {}
+        ParcelManagement() : head(NULL), tail(NULL), parcelsCount(0) {}
+
+        ~ParcelManagement() {
+            ParcelNode* current = head;
+            while (current != NULL) {
+                ParcelNode* nextNode = current->next;
+                delete current;
+                current = nextNode;
+            }
+            head = NULL;
+            tail = NULL;
+            parcelsCount = 0;
+        }
 
         // New function for assignment 2
         bool deleteParcel(int parcelID){
@@ -98,20 +118,33 @@ class ParcelManagement{
             cout << "Total parcel in list: " << parcelsCount << endl;
         }
 
-
-        // Previous Assignment 1 funciton
-
+        //Add node to the end of the list
         void addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
-            if (parcelsCount < MAX_PARCELS) {
-                Parcel p(parcelID, senderName, receiverName, status);
-                parcels[parcelsCount++] = p;
+            Parcel p(parcelID, senderName, receiverName, status);
+            ParcelNode* newNode = new ParcelNode(p);
+
+            if (head == NULL) { // If the list is empty
+                head = newNode;
+                tail = newNode;
+            } else { // If the list is not empty
+                tail->next = newNode;
+                newNode->prev = tail;
+                tail = newNode;
             }
+            parcelsCount++;
         }
         bool updateParcelStatus(int parcelID, const string& status, int &sortComp, int &sortSwap, int &searchComp) {
-            sortComp = 0, sortSwap = 0, searchComp = 0;
-            if (parcelsCount == 0) {
-                return false; // No parcels to update
+            if(head == NULL){
+                return false;
             }
+            ParcelNode* found = searchParcel(parcelID);
+            if(found == NULL){
+                return false;
+            }
+            found ->data.setParcelStatus(status);
+            return true;
+            }
+
             quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
             Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
             if (found.getParcelID() != 0) {
@@ -139,21 +172,15 @@ class ParcelManagement{
         }
 
         string getParcelDetails(int parcelID) {
-            int sortComp = 0, sortSwap = 0, searchComp = 0;
-            bubbleSortParcels(sortComp, sortSwap, 1); 
-
-            Parcel found= binarySearchParcel(parcelID, parcels, searchComp);
-            cout << "\n=== Algorithm Analysis ===" << endl;
-            cout << "Bubble Sort Comparisons: " << sortComp << endl;
-            cout << "Bubble Sort Swaps: " << sortSwap << endl;
-            cout << "Binary Search Comparisons: " << searchComp << endl;
-            if (found.getParcelID() != 0) {
-                return found.getParcelDetails();
+            if(head == NULL){
+                return "No parcel records." ;
             }
-            else {
-                return "Parcel not found";
+            ParcelNode* found = searchParcel(parcelID);
+            if( found == NULL){
+                return "Parcel not found.";
+            }else{
+                return found->data.getParcelDetails();
             }
-        }
          
         void viewAllParcels(int sortOrder) {
             int comp = 0, swap = 0 ;
@@ -397,6 +424,18 @@ class ParcelManagement{
 
             cout << loadedCount << " parcel records loaded successfully." << endl;
         }  
+        
+        //Search node in linked list
+        ParcelNode* searchParcel(int parcelID){
+            ParcelNode* currNode = head;
+            while(currNode != NULL){
+                if(currNode->data.getParcelID() == parcelID){
+                    return currNode;
+                }
+                currNode = currNode->next;
+            }
+            return NULL; // Not found
+        }
 
         void saveToFile(string filename){
             ofstream outFile(filename);
