@@ -124,19 +124,25 @@ class ParcelManagement{
         }
 
         //Add node to the end of the list
-        void addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
+        bool addParcel( int parcelID, const string& senderName, const string& receiverName, const string& status) {
+            if (searchParcel(parcelID) != NULL) {
+                cout << "Parcel ID " << parcelID << " already exists. Duplicate record not added." << endl;
+                return false;
+            }
             Parcel p(parcelID, senderName, receiverName, status);
             ParcelNode* newNode = new ParcelNode(p);
 
             if (head == NULL) { // If the list is empty
                 head = newNode;
                 tail = newNode;
+                return true;
             } else { // If the list is not empty
                 tail->next = newNode;
                 newNode->prev = tail;
                 tail = newNode;
             }
             parcelsCount++;
+            return true;
         }
         bool updateParcelStatus(int parcelID, const string& status, int &sortComp, int &sortSwap, int &searchComp) {
             if(head == NULL){
@@ -532,11 +538,11 @@ class Admin:public User{
                    getline(cin, status);
 
 
-                   addParcel(pm, parcelID, sender, receiver, status);
-
-
-                   cout << " Parcel " << parcelID << " added successfully!" << endl;
-
+                   if (addParcel(pm, parcelID, sender, receiver, status)) {
+                       cout << " Parcel " << parcelID << " added successfully!" << endl;
+                   } else {
+                       cout << "Failed to add parcel " << parcelID << "." << endl;
+                   }
 
                    break;
                }
@@ -573,8 +579,8 @@ class Admin:public User{
        }
 
 
-       void addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
-           pm.addParcel(parcelID, senderName, receiverName, status);
+       bool addParcel( ParcelManagement& pm, int parcelID,  string senderName, string receiverName, const string& status){
+           return pm.addParcel(parcelID, senderName, receiverName, status);
        }
 
 
