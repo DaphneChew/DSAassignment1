@@ -148,7 +148,6 @@ class ParcelManagement{
             }
             found ->data.setParcelStatus(status);
             return true;
-            }
 
             quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
             Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
@@ -163,7 +162,7 @@ class ParcelManagement{
             return false;
         }
 
-        string getParcelStatus(int parcelID) {
+        string getStatus(int parcelID) {
             if(head == NULL){
                 return "No parcel records." ;
             }
@@ -188,9 +187,9 @@ class ParcelManagement{
             }
         }
          
-        void viewAllParcels(int sortOrder) {
+/*        void viewAllParcels(int sortOrder) {
             int comp = 0, swap = 0 ;
-            bubbleSortParcels(comp, swap, sortOrder);
+            bubbleSortParcels();
 
             cout << endl;
             cout << "\n=== Algorithm Analysis ===" << endl;
@@ -201,8 +200,8 @@ class ParcelManagement{
                 cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
             }
         }
-
-        void getParcelDetailsByIndex(int targetID) {
+*/
+/*        void getParcelDetailsByIndex(int targetID) {
 
             int index, searchComp =0;
             index  = sequentialSearchParcels(targetID, searchComp);
@@ -219,10 +218,10 @@ class ParcelManagement{
                 cout << "Parcel not found" << endl;
             }
         }
-
+*/
         // Sorting Method
         // Updated buubleSort for linked list
-        void bubbleSortParcels() {
+        void bubbleSortParcels(){
 
             if (head == NULL || head->next == NULL) { // Empty or only 1 node
                 return; 
@@ -305,7 +304,7 @@ class ParcelManagement{
 
 
         // searching method
-        int sequentialSearchParcels(int key, int &comp) {
+/*        int sequentialSearchParcels(int key, int &comp) {
             comp = 0;
             int index = -1;
 
@@ -324,7 +323,7 @@ class ParcelManagement{
 
             return index;
         }
-
+*/
         int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
             comp = 0;
             int index = -1;
@@ -706,7 +705,7 @@ class DeliveryStaff:public User{
             while (statusChoice < 1 || statusChoice > 6);
             if (statusChoice >= 1 && statusChoice <= 5) {
                 int sortComp = 0, sortSwap = 0, searchComp = 0;
-                if (!pm.updateParcelStatus(parcelID, status, sortComp, sortSwap, searchComp)) {
+                if (!pm.updateParcelStatus(parcelID, status)) {
                     cout << "Parcel ID not found. Status update failed." << endl;
                 } else {
                     cout << "\n=== Algorithm Analysis ===" << endl;
@@ -798,7 +797,7 @@ class Customer:public User{
             int parcelID;
             cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl; 
+            cout << "Parcel Status: " << pm.getStatus(parcelID) << endl; 
             cout << endl;
         }
 
