@@ -304,7 +304,7 @@ class ParcelManagement{
 
 
         // searching method
-        int sequentialSearchParcels(int key, int &comp) {
+/*        int sequentialSearchParcels(int key, int &comp) {
             comp = 0;
             int index = -1;
 
@@ -323,7 +323,7 @@ class ParcelManagement{
 
             return index;
         }
-
+*/
         int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
             comp = 0;
             int index = -1;
@@ -380,6 +380,7 @@ class ParcelManagement{
                 return Parcel(); // Return an empty Parcel object if not found
         }
         */
+
         void loadFromFile(string filename)
         {
             int loadedCount = 0;
@@ -704,7 +705,6 @@ class DeliveryStaff:public User{
             }
             while (statusChoice < 1 || statusChoice > 6);
             if (statusChoice >= 1 && statusChoice <= 5) {
-                //int sortComp = 0, sortSwap = 0, searchComp = 0;
                 if (!pm.updateParcelStatus(parcelID, status)) {
                     cout << "Parcel ID not found. Status update failed." << endl;
                 } else {
