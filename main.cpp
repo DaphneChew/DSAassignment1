@@ -60,29 +60,24 @@ class ParcelManagement{
                 currNode = currNode-> next;
             }
 
-            if (currNode == NULL) { // Check empty list
+            if(currNode == NULL ){ 
                 return false;
+            }else if( head == tail && currNode == head){ // Only one node in the list
+                head = NULL;
+                tail = NULL;
+            }else if( currNode == head){ // Delete first node
+                head = currNode->next;
+                head->prev = NULL;
+            }else if( currNode == tail) { // Delete last node
+                tail = tail-> prev;
+                tail->next = NULL;
+            }else{                        // delete middle node
+                currNode->prev->next = currNode->next;
+                currNode->next->prev = currNode->prev;
             }
-
-            if(currNode){ // if found the parvcel
-                }else if( head == tail && currNode == head){ // Only one node in the list
-                    head = NULL;
-                    tail = NULL;
-                }else if( currNode == head){ // Delete first node
-                    head = currNode->next;
-                    head->prev = NULL;
-                }else if( currNode == tail) { // Delete last node
-                    tail = tail-> prev;
-                    tail->next = NULL;
-                }else{                        // delete middle node
-                    currNode->prev->next = currNode->next;
-                    currNode->next->prev = currNode->prev;
-                }
-                delete currNode; //
-                parcelsCount--;
-                return true;
-            }
-            return false;
+            delete currNode; 
+            parcelsCount--;
+            return true;
         }
 
         void displayForward(){
@@ -135,7 +130,6 @@ class ParcelManagement{
             if (head == NULL) { // If the list is empty
                 head = newNode;
                 tail = newNode;
-                return true;
             } else { // If the list is not empty
                 tail->next = newNode;
                 newNode->prev = tail;
@@ -144,7 +138,7 @@ class ParcelManagement{
             parcelsCount++;
             return true;
         }
-        bool updateParcelStatus(int parcelID, const string& status, int &sortComp, int &sortSwap, int &searchComp) {
+        bool updateParcelStatus(int parcelID, const string& status) {
             if(head == NULL){
                 return false;
             }
@@ -154,9 +148,8 @@ class ParcelManagement{
             }
             found ->data.setParcelStatus(status);
             return true;
-            }
 
-            quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
+            /*quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
             Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
             if (found.getParcelID() != 0) {
                 for (int i = 0; i < parcelsCount; ++i) {
@@ -166,11 +159,11 @@ class ParcelManagement{
                     }
                 }
             }
-            return false;
+            return false;*/
         }
 
-        string getParcelStatus(int parcelID) {
-            if(isEmpty()){
+        string getStatus(int parcelID) {
+            if(head == NULL){
                 return "No parcel records." ;
             }
 
@@ -192,10 +185,11 @@ class ParcelManagement{
             }else{
                 return found->data.getParcelDetails();
             }
+        }
          
-        void viewAllParcels(int sortOrder) {
+/*        void viewAllParcels(int sortOrder) {
             int comp = 0, swap = 0 ;
-            bubbleSortParcels(comp, swap, sortOrder);
+            bubbleSortParcels();
 
             cout << endl;
             cout << "\n=== Algorithm Analysis ===" << endl;
@@ -206,8 +200,8 @@ class ParcelManagement{
                 cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
             }
         }
-
-        void getParcelDetailsByIndex(int targetID) {
+*/
+/*        void getParcelDetailsByIndex(int targetID) {
 
             int index, searchComp =0;
             index  = sequentialSearchParcels(targetID, searchComp);
@@ -224,10 +218,10 @@ class ParcelManagement{
                 cout << "Parcel not found" << endl;
             }
         }
-
+*/
         // Sorting Method
         // Updated buubleSort for linked list
-        void bubbleSortParcels() {
+        void bubbleSortParcels(){
 
             if (head == NULL || head->next == NULL) { // Empty or only 1 node
                 return; 
@@ -253,7 +247,7 @@ class ParcelManagement{
                 lastPtr = currNode;
             }
         }
-
+        /*
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
             bool firstCall = (first == 0 && last == parcelsCount - 1);
@@ -385,8 +379,8 @@ class ParcelManagement{
             else
                 return Parcel(); // Return an empty Parcel object if not found
         }
-
-        void loadFromFile(string filename, int n)
+        */
+        void loadFromFile(string filename)
         {
             int loadedCount = 0;
             ifstream inFile(filename);
@@ -418,7 +412,7 @@ class ParcelManagement{
                     if(searchParcel(parcelID) == NULL){
                         Parcel p(parcelID, sender, receiver, status);
                         ParcelNode* newNode = new ParcelNode(p);
-                        if (isEmpty()){ // Is the list have no node
+                        if (head == NULL()){ // Is the list have no node
                             head = newNode;
                             tail = newNode;
                         }else{
@@ -463,7 +457,7 @@ class ParcelManagement{
                 outFile << currNode->data.getParcelID() << ", " 
                         << currNode->data.getSenderName() << ", "
                         << currNode->data.getReceiverName() << ", "
-                        << currNode->data.getParcelStatus() << ", " 
+                        << currNode->data.getParcelStatus()
                         << endl;
                 currNode = currNode->next;
             }
@@ -645,7 +639,12 @@ class Admin:public User{
                 int targetID;
                 cout << "Enter Parcel ID to search: ";
                 cin >> targetID;
-                pm.searchParcel(targetID);
+                ParcelNode* found = pm.searchParcel(targetID);
+                if (found != NULL) {
+                    cout << "Parcel Details: " << found->data.getParcelDetails() << endl;
+                } else {
+                    cout << "Parcel not found." << endl;
+                }
                 
             }
 
@@ -705,21 +704,23 @@ class DeliveryStaff:public User{
             }
             while (statusChoice < 1 || statusChoice > 6);
             if (statusChoice >= 1 && statusChoice <= 5) {
-                int sortComp = 0, sortSwap = 0, searchComp = 0;
-                if (!pm.updateParcelStatus(parcelID, status, sortComp, sortSwap, searchComp)) {
+                //int sortComp = 0, sortSwap = 0, searchComp = 0;
+                if (!pm.updateParcelStatus(parcelID, status)) {
                     cout << "Parcel ID not found. Status update failed." << endl;
                 } else {
-                    cout << "\n=== Algorithm Analysis ===" << endl;
+                    /*cout << "\n=== Algorithm Analysis ===" << endl;
                     cout << "Quick Sort Comparisons: " << sortComp << endl;
                     cout << "Quick Sort Swaps: " << sortSwap << endl;
                     cout << "Binary Search Comparisons: " << searchComp << endl;
+                    */
+                    pm.saveToFile("parcelsRecord.txt");
                     cout << "Parcel status changed successfully!" << endl;
                     cout << "New Status: " << status << endl;
                 }
             }
         }
 
-        void deliveryStaffnMenu(ParcelManagement& pm) {
+        void deliveryStaffMenu(ParcelManagement& pm) {
             int choice;
 
             do {
@@ -798,7 +799,7 @@ class Customer:public User{
             int parcelID;
             cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl; 
+            cout << "Parcel Status: " << pm.getStatus(parcelID) << endl; 
             cout << endl;
         }
 
@@ -835,7 +836,7 @@ int main(){
             break;
         
         case 2:
-            deliveryStaff.deliveryStaffnMenu(pm);
+            deliveryStaff.deliveryStaffMenu(pm);
             break;
 
         case 3:
@@ -843,6 +844,7 @@ int main(){
             break;
 
         case 4:
+            pm.saveToFile("parcelsRecord.txt");
             cout << " Thank you for using this system " << endl;
             cout << " Exiting program..." << endl;
             break;
