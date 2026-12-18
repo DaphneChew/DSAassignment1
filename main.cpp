@@ -334,13 +334,15 @@ class Admin:public User{
                    int parcelID;
                    string sender, receiver, status;
 
-
                    cout << " Enter Parcel ID: ";
                    cin >> parcelID;
 
+                   if(pm.searchParcel(parcelID) != NULL){
+                       cout << " Parcel ID " << parcelID << " already exists. Duplicate record not added." << endl;
+                       break;
+                   }
 
                    cin.ignore();
-
 
                    cout << " Enter Sender name: ";
                    getline(cin, sender);
