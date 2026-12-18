@@ -1,4 +1,4 @@
-# parcelID,senderName,receiverName,status
+ # parcelID,senderName,receiverName,status
 1926,Uma Anderson,Victor Chong,In Transit
 1730,Tan Hew,Sofia Abdullah,Delivered
 1980,Benjamin Abdullah,Tan Zulkifli,Delivered
@@ -9,3 +9,4 @@
 1550,Alyssa Thomas,Grace Lim,Pending
 1125,Ravi Miller,Grace Lopez,Pending
 1648,Zara Thomas,Mei Mohamed,Delivered
+1934,Eric Lee,Chris Chen,Picked Up
