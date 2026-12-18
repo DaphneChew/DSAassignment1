@@ -147,21 +147,9 @@ class ParcelManagement{
             }
             found ->data.setParcelStatus(status);
             return true;
-
-            /*quickSortParcels(parcels, 0, parcelsCount - 1, sortComp, sortSwap);
-            Parcel found = binarySearchParcel(parcelID, parcels, searchComp);
-            if (found.getParcelID() != 0) {
-                for (int i = 0; i < parcelsCount; ++i) {
-                    if (parcels[i].getParcelID() == parcelID) {
-                        parcels[i].setParcelStatus(status);
-                        return true;
-                    }
-                }
-            }
-            return false;*/
         }
 
-        string getStatus(int parcelID) {
+        string getParcelStatus(int parcelID) {
             if(head == NULL){
                 return "No parcel records." ;
             }
@@ -186,199 +174,6 @@ class ParcelManagement{
             }
         }
          
-/*        void viewAllParcels(int sortOrder) {
-            int comp = 0, swap = 0 ;
-            bubbleSortParcels();
-
-            cout << endl;
-            cout << "\n=== Algorithm Analysis ===" << endl;
-            cout << "Bubble Sort Comparisons: " << comp << endl;
-            cout << "Bubble Sort Swaps: " << swap << endl;
-
-            for (int i = 0; i < parcelsCount; ++i) {
-                cout << (i+1) << ". " << parcels[i].getParcelDetails() << endl;
-            }
-        }
-*/
-/*        void getParcelDetailsByIndex(int targetID) {
-
-            int index, searchComp =0;
-            index  = sequentialSearchParcels(targetID, searchComp);
-
-            cout << "\n=== Algorithm Analysis ===" << endl;
-            cout << "Sequential Search Comparisons: " << searchComp << endl;
-
-            cout << endl;
-
-            if (index >= 0 && index < parcelsCount) {
-                cout << "Parcel details: "<< endl;
-                cout<< parcels[index].getParcelDetails() << endl;
-            }else {
-                cout << "Parcel not found" << endl;
-            }
-        }
-*/
-        // Sorting Method
-        // Updated buubleSort for linked list
-        void bubbleSortParcels(){
-
-            if (head == NULL || head->next == NULL) { // Empty or only 1 node
-                return; 
-            }
-            
-            Parcel temp;
-            bool sorted = false;
-            ParcelNode* lastPtr = NULL;
-            
-            while(!sorted){
-                sorted = true;
-                ParcelNode* currNode = head;
-                while(currNode->next != lastPtr){
-                    if (currNode->data.getParcelID() > currNode->next->data.getParcelID()) {
-                        temp = currNode->data;
-                        currNode->data = currNode->next->data;
-                        currNode->next->data = temp;
-                        sorted = false;
-                    }
-                    currNode = currNode->next;
-                }
-                lastPtr = currNode;
-            }
-        }
- /*       
-        void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
-            int cut;
-            bool firstCall = (first == 0 && last == parcelsCount - 1);
-            auto start = chrono::high_resolution_clock::now();
-            if (first < last)
-             {
-                cut = partition(arr, first, last, comp, swap);
-                quickSortParcels(arr, first, cut, comp, swap);
-                quickSortParcels(arr, cut + 1, last, comp, swap);
-            }
-            if (firstCall) {
-                auto end = chrono::high_resolution_clock::now();
-
-                auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
-
-                cout << "Quick Sort Execution Time: "
-                    << duration.count() << " microseconds" << endl;
-            }
-        }
-        int partition(Parcel arr[], int first, int last, int &comp, int &swap) {
-            int pivot = arr[first].getParcelID();
-            Parcel temp;
-            int loop, cutPoint, bottom, top;
-            bottom = first;
-            top = last;
-            loop = 1;
-            while (loop)
-                {
-                while (arr[top].getParcelID()>pivot)
-                {   comp++;
-                    top--;
-                }
-                while(arr[bottom].getParcelID()<pivot)
-                    {comp++;
-                    bottom++;
-                }
-                if (bottom<top)
-                {
-                    temp=arr[bottom];
-                    arr[bottom]=arr[top];
-                    arr[top]=temp;
-                    swap++;
-                    bottom++;
-                    top--;
-                }
-                else
-                {
-                loop=0; //loop false
-                cutPoint = top;
-                }
-            } 
-            return cutPoint;
-            } 
-
-
-        // searching method
-        int sequentialSearchParcels(int key, int &comp) {
-            comp = 0;
-            int index = -1;
-
-            auto start = chrono::high_resolution_clock::now();
-            for (int p = 0; p < parcelsCount; p++) {
-                comp++;
-
-                if (key == parcels[p].getParcelID()) {
-                    index = p;
-                    break;
-                }
-            }
-            auto end = chrono::high_resolution_clock::now();
-            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
-            cout << "Sequential Search Execution Time: " << duration.count() << " microseconds" << endl;
-
-            return index;
-        }
-
-        int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
-            comp = 0;
-            int index = -1;
-
-            auto start = chrono::high_resolution_clock::now();
-            for( int p = 0; p < n ; p++){
-                comp++;
-                if(key < parcels[p].getParcelID()){
-                    break;
-                }
-                comp++;
-                if(key == parcels[p].getParcelID()){
-                    index = p;
-                    break;
-                }
-            }
-
-            auto end = chrono::high_resolution_clock::now();
-            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
-            cout << "Sorted Sequential Search Execution Time: " << duration.count() << " microseconds" << endl;
-            return index;
-        }
-
-        Parcel binarySearchParcel(int id, Parcel arr[], int& comp)
-        {
-            comp = 0;
-            bool found = false;
-            int index = -1;
-            int MiIDDLE, LEFT=0, RIGHT=parcelsCount-1;
-
-            auto start = chrono::high_resolution_clock::now();
-            while (LEFT <= RIGHT && !found)
-            {
-                MiIDDLE = (LEFT + RIGHT) / 2;
-                comp++;
-                if (arr[MiIDDLE].getParcelID() == id)
-                {
-                    found = true;
-                    index = MiIDDLE;
-                }
-                else if (arr[MiIDDLE].getParcelID() > id)
-                    RIGHT = MiIDDLE - 1;
-                else
-                    LEFT = MiIDDLE + 1;
-            }
-
-            auto end = chrono::high_resolution_clock::now();
-            auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
-            cout << "Binary Search Execution Time: "<< duration.count() << " microseconds" << endl;
-
-            if (found)
-                return arr[index];
-            else
-                return Parcel(); // Return an empty Parcel object if not found
-        }
-*/
-
         void loadFromFile(string filename)
         {
             int loadedCount = 0;
@@ -567,8 +362,6 @@ class Admin:public User{
 
                }
            }while(choice !=4);
-
-
        }
 
 
@@ -596,8 +389,6 @@ class Admin:public User{
            }else{
                cout << " Parcel " << parcelID << " not found, please try again" << endl;
            }
-
-
         }
 
 
@@ -706,11 +497,6 @@ class DeliveryStaff:public User{
                 if (!pm.updateParcelStatus(parcelID, status)) {
                     cout << "Parcel ID not found. Status update failed." << endl;
                 } else {
-                    /*cout << "\n=== Algorithm Analysis ===" << endl;
-                    cout << "Quick Sort Comparisons: " << sortComp << endl;
-                    cout << "Quick Sort Swaps: " << sortSwap << endl;
-                    cout << "Binary Search Comparisons: " << searchComp << endl;
-                    */
                     pm.saveToFile("parcelsRecord.txt");
                     cout << "Parcel status changed successfully!" << endl;
                     cout << "New Status: " << status << endl;
@@ -797,7 +583,7 @@ class Customer:public User{
             int parcelID;
             cout << "Enter Parcel ID: ";
                     cin >> parcelID;
-            cout << "Parcel Status: " << pm.getStatus(parcelID) << endl; 
+            cout << "Parcel Status: " << pm.getParcelStatus(parcelID) << endl; 
             cout << endl;
         }
 
