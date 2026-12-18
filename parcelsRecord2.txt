@@ -1,0 +1,11 @@
+# parcelID,senderName,receiverName,status
+1926,Uma Anderson,Victor Chong,In Transit
+1730,Tan Hew,Sofia Abdullah,Delivered
+1980,Benjamin Abdullah,Tan Zulkifli,Delivered
+1274,Adam Khan,Faris Thomas,Delivered
+1208,Daphne Martin,Yasmin Ong,Delivered
+1586,Yuki Lim,Liam Goh,Pending
+1692,Victor Kumar,Grace Rahman,Delivered
+1550,Alyssa Thomas,Grace Lim,Pending
+1125,Ravi Miller,Grace Lopez,Pending
+1648,Zara Thomas,Mei Mohamed,Delivered

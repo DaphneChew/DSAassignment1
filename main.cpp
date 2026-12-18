@@ -592,7 +592,7 @@ class Admin:public User{
 
            cin.ignore();
            if( pm.deleteParcel(parcelID)) {
-               pm.saveToFile("parcelsRecord.txt");
+               pm.saveToFile("parcelsRecord2.txt");
                cout << " Parcel " << parcelID << " delete and file update successfully!" << endl;
            }else{
                cout << " Parcel " << parcelID << " not found, please try again" << endl;
@@ -814,7 +814,7 @@ int main(){
     Admin admin("admin01","12345");
     DeliveryStaff deliveryStaff("deliverystaff01","12345");
     Customer customer("customer01","12345");
-    pm.loadFromFile("parcelsRecord.txt");
+    pm.loadFromFile("parcelsRecord2.txt");
 
     int choice;
     do{
@@ -843,7 +843,7 @@ int main(){
             break;
 
         case 4:
-            pm.saveToFile("parcelsRecord.txt");
+            pm.saveToFile("parcelsRecord2.txt");
             cout << " Thank you for using this system " << endl;
             cout << " Exiting program..." << endl;
             break;
