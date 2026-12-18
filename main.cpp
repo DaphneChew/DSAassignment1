@@ -247,7 +247,7 @@ class ParcelManagement{
                 lastPtr = currNode;
             }
         }
-        /*
+ /*       
         void quickSortParcels(Parcel arr[], int first, int last, int &comp, int &swap) {
             int cut;
             bool firstCall = (first == 0 && last == parcelsCount - 1);
@@ -304,7 +304,7 @@ class ParcelManagement{
 
 
         // searching method
-/*        int sequentialSearchParcels(int key, int &comp) {
+        int sequentialSearchParcels(int key, int &comp) {
             comp = 0;
             int index = -1;
 
@@ -323,7 +323,7 @@ class ParcelManagement{
 
             return index;
         }
-*/
+
         int sortedSeqSearch( int key, Parcel parcels[], int n, int &comp){
             comp = 0;
             int index = -1;
@@ -379,7 +379,7 @@ class ParcelManagement{
             else
                 return Parcel(); // Return an empty Parcel object if not found
         }
-        */
+*/
 
         void loadFromFile(string filename)
         {
@@ -413,7 +413,7 @@ class ParcelManagement{
                     if(searchParcel(parcelID) == NULL){
                         Parcel p(parcelID, sender, receiver, status);
                         ParcelNode* newNode = new ParcelNode(p);
-                        if (head == NULL()){ // Is the list have no node
+                        if (head == NULL){ // Is the list have no node
                             head = newNode;
                             tail = newNode;
                         }else{
