@@ -455,9 +455,9 @@ class ParcelManagement{
 
             ParcelNode* currNode = head;
             while ( currNode != NULL){
-                outFile << currNode->data.getParcelID() << ", " 
-                        << currNode->data.getSenderName() << ", "
-                        << currNode->data.getReceiverName() << ", "
+                outFile << currNode->data.getParcelID() << "," 
+                        << currNode->data.getSenderName() << ","
+                        << currNode->data.getReceiverName() << ","
                         << currNode->data.getParcelStatus()
                         << endl;
                 currNode = currNode->next;
