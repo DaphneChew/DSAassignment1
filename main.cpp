@@ -229,7 +229,6 @@ class ParcelManagement{
             
             Parcel temp;
             bool sorted = false;
-            ParcelNode* currNode;
             ParcelNode* lastPtr = NULL;
             
             while(!sorted){
