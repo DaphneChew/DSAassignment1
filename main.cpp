@@ -173,6 +173,34 @@ class ParcelManagement{
                 return found->data.getParcelDetails();
             }
         }
+
+        // Sorting Method
+        // Updated bubbleSort for linked list
+        void bubbleSortParcels(){
+
+            if (head == NULL || head->next == NULL) { // Empty or only 1 node
+                return; 
+            }
+            
+            Parcel temp;
+            bool sorted = false;
+            ParcelNode* lastPtr = NULL;
+            
+            while(!sorted){
+                sorted = true;
+                ParcelNode* currNode = head;
+                while(currNode->next != lastPtr){
+                    if (currNode->data.getParcelID() > currNode->next->data.getParcelID()) {
+                        temp = currNode->data;
+                        currNode->data = currNode->next->data;
+                        currNode->next->data = temp;
+                        sorted = false;
+                    }
+                    currNode = currNode->next;
+                }
+                lastPtr = currNode;
+            }
+        }
          
         void loadFromFile(string filename)
         {
@@ -497,7 +525,7 @@ class DeliveryStaff:public User{
                 if (!pm.updateParcelStatus(parcelID, status)) {
                     cout << "Parcel ID not found. Status update failed." << endl;
                 } else {
-                    pm.saveToFile("parcelsRecord.txt");
+                    pm.saveToFile("parcelsRecord2.txt");
                     cout << "Parcel status changed successfully!" << endl;
                     cout << "New Status: " << status << endl;
                 }
