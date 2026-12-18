@@ -66,10 +66,14 @@ class ParcelManagement{
                 tail = NULL;
             }else if( currNode == head){ // Delete first node
                 head = currNode->next;
-                head->prev = NULL;
+                if (head != NULL) {
+                    head->prev = NULL;
+                }
             }else if( currNode == tail) { // Delete last node
                 tail = tail-> prev;
-                tail->next = NULL;
+                if (tail != NULL) {
+                    tail->next = NULL;
+                }
             }else{                        // delete middle node
                 currNode->prev->next = currNode->next;
                 currNode->next->prev = currNode->prev;
@@ -272,7 +276,7 @@ class ParcelManagement{
                 return;
             }
 
-            outFile <<" # parcelID,senderName,receiverName,status" << endl;
+            outFile <<"# parcelID,senderName,receiverName,status" << endl;
 
             ParcelNode* currNode = head;
             while ( currNode != NULL){
